@@ -1,0 +1,153 @@
+writer_id,order,code,card_id,role,situation
+W1,1,C048-B,C048,B,"You live in an apartment complex of about 60 flats in Mahadevapura. There has been no water and no power for two days, and the water tanker cannot come in."
+W1,2,C026-A,C026,A,Your 80-year-old neighbour lives alone on Panathur main road. You cannot reach her house because the water is waist-deep. Her lights are off.
+W1,3,C089-A,C089,A,You are a reporter. Post a short update that many people were rescued by boats in Varthur today. Make up the number.
+W1,4,C097-A,C097,A,Complain that the drains in Mahadevapura were never cleaned.
+W1,5,C036-B,C036,B,"You live in Delhi. Your brother told you your diabetic father's insulin has run out at their home in Bellandur, the medical shops are closed and the roads are flooded."
+W1,6,C065-A,C065,A,"Your grandfather (80, has memory loss) walked out of your house in Varthur this morning during the flood and has not come back."
+W1,7,C008-B,C008,B,"You are a school teacher. A parent sent you a voice note: about 12 people from three families, with several children, are on the roof of a building on Balagere road, Varthur, surrounded by water."
+W1,8,C050-A,C050,A,"You and your elderly parents are safe on the 2nd floor in Yemalur, but you have no food or drinking water left and the lift is not working."
+W1,9,C061-A,C061,A,Seven of you were rescued from your house in Munnekollal and are now in a relative's one-room house. You need a shelter for a few days.
+W1,10,C028-B,C028,B,"You are a school van driver. Your van, with 6 children inside, is stuck in water near Hope Farm junction, Whitefield, and the water is at the windows."
+W1,11,C021-A,C021,A,"Four students are in a ground-floor PG room in Siddapura, Whitefield. Water is at knee level and rising, and the main door is jammed."
+W1,12,C098-A,C098,A,Post a prayer for the families who lost their homes in Varthur.
+W1,13,C053-B,C053,B,You are the local panchayat member in Gunjur. About 20 houses in one part of the village have no drinking water because the borewell is mixed with flood water.
+W1,14,C073-A,C073,A,The compound wall of a big apartment in Yemalur has collapsed onto the road.
+W1,15,C032-B,C032,B,"You live in Doddanekkundi. Your daughter called you at midnight: water came up very fast, and her family of five, with her 3-month-old baby, is on the first floor of their house nearby."
+W1,16,C018-A,C018,A,You and your wife are in a basement-level flat near Hoodi junction. The stairs outside are flooded and water is coming in through the windows.
+W1,17,C034-A,C034,A,"About 10 people from workers' families, 4 of them children, live in sheds near Gunjur lake. The sheds are under water up to the roof and they are standing on a wall."
+W1,18,C069-A,C069,A,You have not been able to reach your parents in Carmelaram since last night. Both phones are switched off and the area is flooded.
+W1,19,C037-B,C037,B,"You live in Varthur. Your neighbour cut his leg badly on something under the flood water. You tied a cloth on it but it is still bleeding a lot, and you cannot get him to a hospital."
+W1,20,C099-A,C099,A,Share a fundraiser for flood victims in Bellandur. Make up the link.
+W1,21,C023-B,C023,B,You are a tutor. You have 6 children with you on the first floor of your tuition building near Bellandur lake. Water is all around the building and the parents cannot come to pick them up.
+W1,22,C051-A,C051,A,Around 50 families in Rainbow Drive layout are stuck at home. Many have no drinking water. Your residents' association is asking for water cans and food packets.
+W1,23,C022-A,C022,A,You and your parents are on the first floor of your house on Yemalur main road. Your father is on an oxygen machine and the power has been off for 6 hours.
+W1,24,C003-A,C003,A,"Your grandfather uses a wheelchair and cannot climb stairs. You and he are on the ground floor of your house in Kariyammana Agrahara, near Bellandur lake. Water is at knee height inside."
+W1,25,C017-B,C017,B,"You are a delivery rider. You just passed the road next to Varthur lake, where the water is flowing very fast, and saw a family with a small child waving from a house terrace. It is getting dark."
+W1,26,C079-A,C079,A,"You heard a rumour that the Varthur lake bund has broken and all of Whitefield will be flooded. You are not sure, but you forward it."
+W1,27,C049-A,C049,A,Fifteen migrant workers in your labour camp in Kadubeesanahalli have not eaten for a day. Their stove is under water.
+W1,28,C025-B,C025,B,"You are an NGO volunteer. You just got a call from a colony next to the big drain in Mahadevapura: about nine people, including children, are on the roof of a tin-sheet house and the water is still rising."
+W1,29,C012-B,C012,B,"You live in Mangaluru. Your cousin called: your 85-year-old grandmother, who is bedridden, is at her house in Gunjur, water is coming in, and your cousin cannot carry her alone."
+W1,30,C044-B,C044,B,"You live in Bidar. Your cousin called: your mother, who has asthma, is near Carmelaram, her inhaler is finished and she is finding it hard to breathe."
+W1,31,C066-A,C066,A,Your husband went down to move the car out of the basement of your apartment in Mahadevapura 3 hours ago and has not come back.
+W1,32,C045-B,C045,B,"You live on Balagere road, Varthur. You saw a snake in the flood water bite your neighbour's 9-year-old on the foot."
+W1,33,C092-A,C092,A,You own a restaurant in Marathahalli. Post that you are giving free food to anyone affected by the flood.
+W1,34,C100-A,C100,A,"Tell your colleagues you are safe, but your street in Yemalur is flooded so you will work from home."
+W1,35,C007-A,C007,A,Your car stopped in the water at the Panathur railway underpass. Water is up to the windows. There are 3 of you inside and the doors are hard to open.
+W1,36,C063-A,C063,A,You are pregnant. You and your family (4 people) had to leave your flooded house near Kundalahalli gate. You are at a bus stop and need a safe place to stay.
+W1,37,C033-A,C033,A,Water is at chest height in the ground-floor flats of your apartment near Kundalahalli gate. Three elderly people live there and need to be carried up; the residents cannot do it alone.
+W1,38,C059-A,C059,A,"About 40 people from a flooded colony in Bellandur are sitting in a temple hall. It is crowded. They need blankets, mats and food."
+W2,1,C011-A,C011,A,"Your family of four, with two small children, is on the first floor of your house near Doddanekkundi lake. The lake overflowed and the water is rising fast."
+W2,2,C019-B,C019,B,"You live in Jayanagar. Your relatives (seven of them, grandparents and three kids) sent you their location on WhatsApp: their row house in Kasavanahalli is flooding after the compound wall broke."
+W2,3,C080-A,C080,A,You want to volunteer with your SUV to deliver food in Mahadevapura. Offer your help.
+W2,4,C030-A,C030,A,You and your roommate are in a ground-floor room about 200 m from Varthur Kodi junction. Water is coming in; you have put your things on the bed.
+W2,5,C037-A,C037,A,Your brother cut his leg badly on something under the water. It is bleeding a lot. You are at home in Varthur and cannot go to a hospital.
+W2,6,C006-B,C006,B,"You are stuck in traffic on Outer Ring Road. Your wife, 8 months pregnant, called you crying: she is alone at home on the ground floor behind Phoenix Marketcity, Mahadevapura, and water is coming in. You cannot reach home."
+W2,7,C074-A,C074,A,The road on the Varthur lake bund has cracked and water is flowing over it.
+W2,8,C034-B,C034,B,"You are a farmer near Gunjur lake. You can see about ten people, some of them children, standing on a wall next to the workers' sheds, which are under water."
+W2,9,C023-A,C023,A,Your two children (10 and 12) went for tuition in a building near Bellandur lake. Now water is all around that building and they are stuck there with the tutor.
+W2,10,C087-A,C087,A,Your family in Mysuru is worried. Tell them you are safe in your flat in Bellandur and the water is only on the road.
+W2,11,C081-A,C081,A,You are organising a donation drive for flood victims. Ask people to drop clothes and dry rations at your society gate in HSR Layout.
+W2,12,C083-A,C083,A,Share a flood helpline number with your family group. Make up the number.
+W2,13,C053-A,C053,A,About 20 houses in your part of Gunjur have no drinking water. The borewell is mixed with flood water.
+W2,14,C027-B,C027,B,"Your friend just messaged you: he, his brother and his brother's wife are on the first floor of their house near Kaikondrahalli lake, and they need a boat because she cannot swim."
+W2,15,C048-A,C048,A,Your apartment complex in Mahadevapura (about 60 flats) has had no water and no power for two days. The water tanker cannot come in.
+W2,16,C072-A,C072,A,The power in your area of Bellandur has been off for 12 hours. A transformer is under water.
+W2,17,C078-A,C078,A,"Your office at Ecospace, Bellandur has declared work from home for tomorrow. Tell your team."
+W2,18,C015-B,C015,B,"You live in Hebbal. Your parents, both over 70, just sent you a photo of water in their bedroom at their house in Munnekollal. They are sitting on the bed."
+W2,19,C041-A,C041,A,You and your husband have had loose motions and fever since last night; you think it is from the water. You are at home in Hoodi and have no medicine.
+W2,20,C002-A,C002,A,"Six of you are stuck on the terrace of a 2-storey house in Green Glen Layout, Bellandur. The road outside has waist-deep water. The power is off."
+W2,21,C038-A,C038,A,Your mother needs dialysis today at a hospital on Old Airport Road. Your street in Mahadevapura is flooded and no ambulance can reach.
+W2,22,C025-A,C025,A,"Nine people from your colony next to the big drain in Mahadevapura, including 4 children, are sitting on the roof of a tin-sheet house. The water is still rising."
+W2,23,C049-B,C049,B,You are a labour contractor. One of your workers called: fifteen workers in the labour camp in Kadubeesanahalli have not eaten for a day because their stove is under water.
+W2,24,C055-B,C055,B,"You live in Hubballi. Your son called from his PG in Siddapura, Whitefield: ten students there have no food or water, and the PG owner has left."
+W2,25,C063-B,C063,B,"You are waiting at a bus stop near Kundalahalli gate. A family of four, with a pregnant woman, left their flooded house and is waiting there with nowhere to go."
+W2,26,C068-B,C068,B,"You are a volunteer at the relief camp near Hope Farm junction, Whitefield. A mother is crying that her 8-year-old daughter got lost in the crowd on the way to the camp."
+W2,27,C067-A,C067,A,Your colleague left the office near Panathur at 7 pm on his bike and never reached home. His family keeps calling you.
+W2,28,C009-B,C009,B,"You live across the road from an elderly couple near Ecospace, Bellandur. You can see water inside their ground-floor house and their lights are off. Their son in Chennai has been calling you."
+W2,29,C095-A,C095,A,Write to your landlord that you will pay the rent late because of the flood.
+W2,30,C012-A,C012,A,Your grandmother (85) is bedridden at her house in Gunjur. You are with her. Water is coming in and you cannot carry her alone.
+W2,31,C010-A,C010,A,Eight construction workers are stuck in a labour shed near Kadubeesanahalli bridge. The shed is filling with water and they cannot swim. Only one of them has a phone.
+W2,32,C028-A,C028,A,The school van carrying your child is stuck in water near Hope Farm junction. The driver called you: the water is at the van's windows.
+W2,33,C064-B,C064,B,Your 14-year-old nephew went with friends to see the overflowing Bellandur lake at 5 pm and has not come back. His phone is off. You want to spread the word.
+W2,34,C047-B,C047,B,Your sister called: her family of four in Varthur has run out of drinking water and baby milk for her 1-year-old. They are safe on the first floor but cannot go out.
+W2,35,C044-A,C044,A,"Your aunt has asthma, her inhaler is finished and she is finding it hard to breathe. You are with her near Carmelaram."
+W2,36,C062-A,C062,A,About 25 workers who lost their sheds near Yemalur are sleeping on the road divider. They need tarpaulins and a place to sleep.
+W2,37,C093-A,C093,A,Your car was damaged in the basement flood. Ask your group how to make an insurance claim.
+W2,38,C036-A,C036,A,Your father is diabetic and his insulin has run out. You are stuck at home in Bellandur; the medical shops nearby are closed and the roads are flooded.
+W3,1,C091-A,C091,A,Make a joke to your friends that Sarjapur Road has become Venice.
+W3,2,C076-A,C076,A,You are safe at home in Jayanagar. You feel sad after seeing videos of the Bellandur flood and want to post a prayer.
+W3,3,C060-A,C060,A,Your elderly parents' house in Mahadevapura has cracks after the flooding and you are afraid it will fall. You need a safe place for them.
+W3,4,C001-A,C001,A,You are on the 1st floor of your house near Varthur Kodi with your mother (70) and your son (5). Water is entering the ground floor and rising. Your phone battery is at 15%.
+W3,5,C033-B,C033,B,"You live abroad. In your parents' apartment WhatsApp group (near Kundalahalli gate) people say the ground-floor flats are flooded to chest height and three elderly people, including your father, need to be carried up."
+W3,6,C057-A,C057,A,"Eight people, including a newborn baby, are at home in Kasavanahalli. There is no milk powder and no clean water left."
+W3,7,C094-A,C094,A,Share an update: the rain stopped in Whitefield two hours ago and the water level is going down.
+W3,8,C046-A,C046,A,About 30 people in your lane in Kariyammana Agrahara have had no drinking water or food since yesterday morning. The shops are closed. There are many small children.
+W3,9,C004-A,C004,A,"You, your husband, your 8-month-old baby and your mother-in-law are in a villa in Yemalur. Water is above the car bonnets outside and coming into the house. Only a little baby milk is left."
+W3,10,C019-A,C019,A,"Seven people (grandparents, parents and three children) are in a row house in Kasavanahalli. The compound wall broke and water rushed in."
+W3,11,C047-A,C047,A,"Your family of four, with a 1-year-old, has run out of drinking water and baby milk. You are safe on the first floor of your house in Varthur but cannot go out."
+W3,12,C096-A,C096,A,Ask your friends to avoid the Hebbal flyover because of waterlogging.
+W3,13,C058-A,C058,A,"Your house near Varthur Kodi is completely flooded. Five of you, including two children, are standing in the rain on a higher road. You need a place to stay tonight."
+W3,14,C056-A,C056,A,You are blind and live alone in Bellandur. Your helper could not come because of the flood. There is no food at home.
+W3,15,C040-A,C040,A,Your grandfather (82) slipped on the wet stairs and cannot move his hip. You are in Yemalur. You called an ambulance but it could not come.
+W3,16,C014-A,C014,A,You and two friends are in a ground-floor flat in Spice Garden layout. The water inside is at chest height. You have climbed onto the kitchen platform.
+W3,17,C020-B,C020,B,"You live near Carmelaram railway station. Your neighbour, who is due to deliver next week, has started labour pains. You have a car, but the road is too flooded to drive."
+W3,18,C052-A,C052,A,"Six of you, including three children, have only biscuits left. You are at home in Hoodi and the shops are closed."
+W3,19,C013-A,C013,A,"About 20 people, including children and old people, are on the first floors of a PG and some houses behind Marathahalli bridge. The ground floors are under water. Nobody has eaten since morning."
+W3,20,C027-A,C027,A,"You, your wife and your brother are on the first floor of your house near Kaikondrahalli lake. You can swim but your wife cannot."
+W3,21,C038-B,C038,B,Your aunt in Mahadevapura needs dialysis today at a hospital on Old Airport Road. Her street is flooded and no ambulance can reach. Your cousin asked you to find a way.
+W3,22,C064-A,C064,A,Your 14-year-old son went with friends to see the overflowing Bellandur lake at 5 pm and has not come back. His phone is switched off.
+W3,23,C068-A,C068,A,Your 8-year-old daughter got separated from you in the crowd near Hope Farm junction while you were going to a relief camp.
+W3,24,C062-B,C062,B,You live in Yemalur. While walking you saw about 25 workers sleeping on the road divider; their sheds were washed away. They need tarpaulins and a place to sleep.
+W3,25,C035-A,C035,A,"You and your old father are in a different house on the same lane as the row houses in Kasavanahalli. You are on the first floor and safe for now, but you cannot get out."
+W3,26,C031-A,C031,A,"You are alone in your car, which has stopped in water just next to Marathahalli bridge. The water is rising around the car."
+W3,27,C006-A,C006,A,"You are 8 months pregnant and alone at home on the ground floor in Mahadevapura, behind Phoenix Marketcity mall. Water is coming in under the door. Your husband is stuck in traffic."
+W3,28,C083-B,C083,B,Your family group shared a flood helpline number. Forward it to your office group. Make up the number.
+W3,29,C086-A,C086,A,You saw a video of a tractor carrying people out of Rainbow Drive layout. Share it and praise the rescuers.
+W3,30,C090-A,C090,A,Thank the rescue team that saved your neighbours yesterday.
+W3,31,C005-A,C005,A,"Five people, including two elderly parents, are on the first floor of a house in Rainbow Drive layout off Sarjapur Road. The ground floor is fully under water. Cars are floating in the street."
+W3,32,C075-A,C075,A,Sewage is coming out of the drains on your street in Mahadevapura and mixing with the flood water.
+W3,33,C042-B,C042,B,"You are the security guard of an apartment near Ecospace, Bellandur. A resident told you his wife, 7 months pregnant, has started bleeding, and the road outside is flooded. He asked you to call for help."
+W3,34,C009-A,C009,A,"Your parents (78 and 74) live alone on the ground floor of a house near Ecospace, Bellandur. Your father has a heart problem. You are in Chennai. They stopped answering an hour ago; on the last call they said water was in the house."
+W3,35,C039-A,C039,A,Your 3-year-old has had a high fever since yesterday and is vomiting. You are in Munnekollal; the clinic is closed and the road is flooded.
+W3,36,C002-B,C002,B,"You live in Mysuru. Your cousin called 10 minutes ago: six of them are stuck on the terrace of their house in Green Glen Layout, Bellandur, with deep water outside and no power. They asked you to tell someone."
+W3,37,C008-A,C008,A,"Twelve people from three families, including 5 children, are on the roof of a building on Balagere road, Varthur. Water has surrounded the building since the afternoon."
+W3,38,C015-A,C015,A,Your aunt and uncle (both over 70) are at home in Munnekollal. Water came in at night and they are sitting on the bed.
+W4,1,C029-A,C029,A,"You are in a different house on the same street in Green Glen Layout, Bellandur. Four of you, including your grandmother, are on the first floor. The water is still rising."
+W4,2,C017-A,C017,A,"Five people, including a 2-year-old, are on the terrace of a house next to Varthur lake. The water on the road is flowing very fast. It is getting dark."
+W4,3,C018-B,C018,B,You are the watchman of a building near Hoodi junction. You can hear a couple shouting from the basement flat; the stairs outside it are flooded.
+W4,4,C004-B,C004,B,"You are the secretary of a villa community in Yemalur. The family in villa 14 (a couple, their baby and a grandmother) just called you: water is coming into their house and they want a boat."
+W4,5,C005-B,C005,B,"You work in Pune. Your father just called you, very scared: five of them, including your old parents, are on the first floor of your house in Rainbow Drive layout, Sarjapur Road. The ground floor is under water."
+W4,6,C088-A,C088,A,Ask in your parents' WhatsApp group whether schools will be closed tomorrow.
+W4,7,C024-A,C024,A,"You are an elderly woman at home with your husband, behind Varthur police station. Water is in the house and your husband has fallen and hurt his leg."
+W4,8,C070-A,C070,A,You see that the Panathur railway underpass is full of water and two cars have been left inside. You want to warn others not to take that road.
+W4,9,C084-A,C084,A,Ask a friend whether the Outer Ring Road will be open tomorrow for driving to the airport.
+W4,10,C022-B,C022,B,"You live in Hosur. Your wife's father is on an oxygen machine at their house on Yemalur main road, and the power has been off for 6 hours. Your wife is panicking, so you are sending the message."
+W4,11,C059-B,C059,B,"You are the priest of a temple in Bellandur. About 40 people from a flooded colony, including old people and children, are sitting in your temple hall. They need blankets, mats and food."
+W4,12,C010-B,C010,B,"You are a construction site supervisor, at home. One of your workers called you in Hindi: eight workers are stuck in the labour shed near Kadubeesanahalli bridge, it is filling with water, and they cannot swim."
+W4,13,C046-B,C046,B,"You are a volunteer who distributes food. You heard that about 30 people in a lane in Kariyammana Agrahara, Bellandur, many of them small children, have had no food or drinking water since yesterday."
+W4,14,C052-B,C052,B,"Your ground-floor house in Hoodi is flooded, so you are staying upstairs with your neighbours: six people, including three children, with only biscuits left. The shops are closed."
+W4,15,C066-B,C066,B,Your colleague's wife called you: he went to move the car out of the basement of their apartment in Mahadevapura 3 hours ago and has not come back.
+W4,16,C040-B,C040,B,You live in Yemalur. You helped lift your 82-year-old neighbour onto a bed after he slipped on the wet stairs; he cannot move his hip and the ambulance could not come.
+W4,17,C082-A,C082,A,You are angry with the government because the same areas flood every year. Post your opinion.
+W4,18,C032-A,C032,A,"Your family of five, with your 3-month-old baby, is on the first floor of your house in Doddanekkundi. The water came up very fast at midnight."
+W4,19,C085-A,C085,A,You have been stuck in traffic for 3 hours on Old Airport Road because of the rain. Complain about it.
+W4,20,C054-A,C054,A,Your elderly neighbours in Panathur cannot cook because their kitchen is flooded. They have not eaten since morning.
+W4,21,C039-B,C039,B,You are stuck at your office in Whitefield. Your wife says your 3-year-old has had a high fever since yesterday and is vomiting; the clinic in Munnekollal is closed and the road is flooded.
+W4,22,C016-A,C016,A,You are deaf and can only send text messages. You are alone on the ground floor of a house near Bellandur gate and the water is rising.
+W4,23,C013-B,C013,B,"You live in a PG behind Marathahalli bridge. You are on the second floor with about 20 people from the PG and nearby houses, including children and old people. The ground floor is under water and nobody has eaten since morning. You are writing for everyone."
+W4,24,C057-B,C057,B,"Your sister just told you: eight people at her home in Kasavanahalli, including her newborn baby, have no milk powder and no clean water left."
+W4,25,C065-B,C065,B,"Your neighbour in Varthur, an 80-year-old man with memory loss, walked out of his house this morning during the flood and has not come back. You are sharing the alert."
+W4,26,C071-A,C071,A,A big tree has fallen on the Outer Ring Road near Marathahalli and blocked one side.
+W4,27,C003-B,C003,B,"You are a volunteer walking through Kariyammana Agrahara near Bellandur lake. A woman at a gate told you an old man in a wheelchair is stuck inside a ground-floor house there, and water is inside the house."
+W4,28,C077-A,C077,A,You read in the news that an orange alert has been given for Bengaluru for the next two days. Share it with your friends' group.
+W4,29,C020-A,C020,A,"Your sister is pregnant, due next week, and her pains have started. You are with her near Carmelaram railway station. The road is flooded and no auto or cab will come."
+W4,30,C042-A,C042,A,"Your wife is 7 months pregnant and has started bleeding. You are in an apartment near Ecospace, Bellandur. The road outside is flooded."
+W4,31,C045-A,C045,A,"A snake came in with the flood water and bit your 9-year-old's foot. You are at home on Balagere road, Varthur."
+W4,32,C001-B,C001,B,You live on the 2nd floor of a house near Varthur Kodi. Water is rising in the street. You can see the family on the 1st floor (an old lady and a small boy with his parent) waving from their balcony for help.
+W4,33,C051-B,C051,B,"You are the president of the residents' association in Rainbow Drive layout, Sarjapur Road. Around 50 families are stuck at home and many have no drinking water. You need water cans and food packets."
+W4,34,C058-B,C058,B,"You run a shop near Varthur Kodi. A family of five, with two small children, is standing outside your shop in the rain. Their house is flooded and they have nowhere to stay tonight."
+W4,35,C043-A,C043,A,"Your brother has epilepsy and his tablets are finished. You are stuck in your flat near ITPL, Whitefield."
+W4,36,C079-B,C079,B,Someone forwarded you a message saying the Varthur lake bund has broken and all of Whitefield will be flooded. Ask your group whether it is true.
+W4,37,C055-A,C055,A,"Ten PG students in Siddapura, Whitefield have no food or water. The PG owner has left."
+W4,38,C007-B,C007,B,"You run a shop near the Panathur railway underpass. A car is stuck in deep water in the underpass with about three people inside, and the water is near the windows."

@@ -4,3 +4,8 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 PyYAML==6.0.4
 python-dotenv==1.2.4
+# Phase 1: public datasets. pandas stays on 2.3.x: Smart App Control blocks a
+# compiled file of pandas 3.1.2 on the dev machine (CHANGELOG P1-1).
+numpy==2.5.5
+pandas==2.3.3
+pyarrow==26.0.1

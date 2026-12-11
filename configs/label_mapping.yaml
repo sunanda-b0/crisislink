@@ -1,6 +1,100 @@
-# Mapping from source dataset labels to CrisisLink categories.
-# Filled in Phase 1. Lossy mappings are marked `lossy: true` and logged in docs/CHANGELOG.md.
-# CrisisLink categories: rescue, medical, food_water, shelter, infrastructure_damage,
-#                        missing_person, other
+# Mapping from source dataset labels to CrisisLink labels (Phase 1, CHANGELOG D1).
+#
+# Each row of a public dataset gets three labels:
+#   actionable   task A: a genuine request for help (true / false / unknown)
+#   category     task B: one of `categories` below (or unknown)
+#   informative  auxiliary: crisis-related and informative (true / false / unknown)
+# "Unknown" (null) means the source label does not say; training masks that label out.
+#
+# Every source label must be listed: an unlisted label stops `prepare-data` with an error.
+# Lossy mappings are marked `lossy: true` and summarised in docs/CHANGELOG.md (Phase 1).
+
 categories: [rescue, medical, food_water, shelter, infrastructure_damage, missing_person, other]
-sources: {}
+
+sources:
+  humaid:
+    fields:
+      class_label:
+        requests_or_urgent_needs:
+          {actionable: true, informative: true, category: null, lossy: true,
+           note: "need type not given; weak_category rules below may assign one"}
+        displaced_people_and_evacuations:
+          {actionable: false, informative: true, category: shelter, lossy: true,
+           note: "mostly reports of evacuations, not requests for shelter"}
+        injured_or_dead_people:
+          {actionable: false, informative: true, category: medical, lossy: true,
+           note: "mostly casualty counts; includes deaths"}
+        missing_or_found_people:
+          {actionable: false, informative: true, category: missing_person, lossy: true,
+           note: "includes people found"}
+        infrastructure_and_utility_damage:
+          {actionable: false, informative: true, category: infrastructure_damage}
+        rescue_volunteering_or_donation_effort:
+          {actionable: false, informative: true, category: other, lossy: true,
+           note: "mostly donations and volunteering; rescue operations are reports, not requests"}
+        caution_and_advice: {actionable: false, informative: true, category: other}
+        other_relevant_information: {actionable: false, informative: true, category: other}
+        sympathy_and_support: {actionable: false, informative: false, category: other}
+        not_humanitarian: {actionable: false, informative: false, category: other}
+        dont_know_cant_judge: {drop: true}
+
+  crisislext26:
+    fields:
+      informativeness:
+        Related and informative:
+          {informative: true, note: "may or may not be a request: actionable unknown"}
+        Related - but not informative: {actionable: false, informative: false}
+        Not related: {actionable: false, informative: false}
+        Not applicable: {actionable: false, informative: false}
+      information_type:
+        Affected individuals:
+          {category: null, lossy: true,
+           note: "mixes injured, dead, missing, displaced and trapped people"}
+        Infrastructure and utilities: {category: infrastructure_damage}
+        Donations and volunteering: {category: other}
+        Caution and advice: {category: other}
+        Sympathy and support: {category: other}
+        Other Useful Information: {category: other}
+        Not applicable: {category: other}
+        Not labeled: {category: null}
+
+  # Multi-label: each need is its own 0/1 column. `related` = 2 means "maybe".
+  # A message with several needs gets the most urgent one (category_priority); it is marked
+  # lossy when two needs other than `other` competed. Unlisted columns (clothing, money,
+  # death, refugees, weather, ...) are not used.
+  disaster_response:
+    category_priority: [rescue, medical, missing_person, food_water, shelter,
+                        infrastructure_damage, other]
+    fields:
+      related:
+        "0": {actionable: false, informative: false, category: other}
+        "1": {informative: true, category: other}
+        "2": {drop: true, note: "annotators unsure whether it is disaster-related"}
+      request:
+        "0": {actionable: false}
+        "1": {actionable: true}
+      search_and_rescue: {"0": {}, "1": {category: rescue}}
+      medical_help: {"0": {}, "1": {category: medical}}
+      medical_products: {"0": {}, "1": {category: medical}}
+      missing_people: {"0": {}, "1": {category: missing_person}}
+      food: {"0": {}, "1": {category: food_water}}
+      water: {"0": {}, "1": {category: food_water}}
+      shelter: {"0": {}, "1": {category: shelter}}
+      infrastructure_related:
+        "0": {}
+        "1": {category: infrastructure_damage, lossy: true,
+              note: "includes transport and power problems, not only damage"}
+
+# Weak need type for actionable rows without a category (HumAID requests_or_urgent_needs).
+# Precision over recall: a row gets a weak category only if exactly one category matches.
+# Bare "water" is left out on purpose: in a flood it usually means flood water.
+weak_category:
+  keywords:
+    rescue: [rescue, rescuing, stranded, stuck, trapped, evacuat, airlift, boat, "save us",
+             "help us get out", drowning, rooftop, "on the roof"]
+    medical: [medic, doctor, hospital, injur, insulin, oxygen, ambulance, dialysis,
+              "first aid", wounded, bleeding]
+    food_water: [food, hungry, starving, ration, meal, "drinking water", "clean water",
+                 "water bottle", "bottled water", "baby formula", milk]
+    shelter: [shelter, homeless, tent, blanket, "place to stay", "nowhere to stay"]
+    missing_person: [missing, "can't find", "cannot find", "lost contact", "unable to reach"]

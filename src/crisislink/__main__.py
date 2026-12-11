@@ -3,6 +3,10 @@
 Commands:
     info           show the loaded configuration summary
     check-models   verify every registry model exists and pin revisions in models/manifest.json
+    fetch-data     download the public datasets into data/raw/ (checksums verified)
+    prepare-data   build data/processed/public.parquet from the raw datasets
+    make-writer-packs  split the gold-set scenario cards into one sheet per writer
+    collect-gold   merge returned writer sheets into data/gold/gold_messages.csv
 """
 
 from __future__ import annotations
@@ -46,16 +50,85 @@ def _cmd_check_models() -> int:
     return 0
 
 
+def _cmd_fetch_data(names: list[str], force: bool) -> int:
+    from crisislink.data.fetch import fetch_datasets
+
+    paths = fetch_datasets(get_config(), names or None, force=force)
+    print(f"{len(paths)} file(s) ready in data/raw/")
+    return 0
+
+
+def _cmd_prepare_data() -> int:
+    from crisislink.data.public import prepare_public
+
+    path = prepare_public(get_config())
+    print(f"wrote {path}")
+    return 0
+
+
+def _gold_dir():
+    return get_config().path("data") / "gold"
+
+
+def _cmd_make_writer_packs(writers: list[str], seed: int | None) -> int:
+    from crisislink.data.gold import assign_packs, load_cards, write_packs
+
+    cfg = get_config()
+    cards = load_cards(_gold_dir() / "scenario_cards.csv", cfg.label_mapping.categories)
+    assignment = assign_packs(cards, writers, cfg.app.seed if seed is None else seed)
+    paths = write_packs(assignment, _gold_dir() / "packs")
+    for writer, n in assignment.groupby("writer_id", sort=False).size().items():
+        print(f"  {writer}: {n} messages")
+    print(f"wrote {len(paths)} writer sheets to {_gold_dir() / 'packs'}")
+    return 0
+
+
+def _cmd_collect_gold() -> int:
+    import json
+
+    import pandas as pd
+
+    from crisislink.data.gold import collect, load_cards, summary
+
+    cfg = get_config()
+    gold_dir = _gold_dir()
+    cards = load_cards(gold_dir / "scenario_cards.csv", cfg.label_mapping.categories)
+    assignment = pd.read_csv(gold_dir / "packs" / "assignment.csv", dtype=str)
+    gold, problems = collect(gold_dir / "returned", cards, assignment)
+    gold.to_csv(gold_dir / "gold_messages.csv", index=False, encoding="utf-8")
+    for p in problems:
+        print(f"  ! {p}")
+    print(json.dumps(summary(gold), indent=2, ensure_ascii=False))
+    print(f"wrote {gold_dir / 'gold_messages.csv'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("info", help="show configuration summary")
     sub.add_parser("check-models", help="verify models and write models/manifest.json")
+    fetch = sub.add_parser("fetch-data", help="download public datasets into data/raw/")
+    fetch.add_argument("names", nargs="*", help="dataset keys (default: all)")
+    fetch.add_argument("--force", action="store_true", help="download even if present")
+    sub.add_parser("prepare-data", help="build data/processed/public.parquet")
+    packs = sub.add_parser("make-writer-packs", help="one gold-set sheet per writer")
+    packs.add_argument("--writers", nargs="+", required=True, help="writer ids, e.g. W1 W2 W3")
+    packs.add_argument("--seed", type=int, default=None, help="default: seed in config")
+    sub.add_parser("collect-gold", help="merge returned sheets into gold_messages.csv")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
     if args.command == "info":
         return _cmd_info()
+    if args.command == "fetch-data":
+        return _cmd_fetch_data(args.names, args.force)
+    if args.command == "prepare-data":
+        return _cmd_prepare_data()
+    if args.command == "make-writer-packs":
+        return _cmd_make_writer_packs(args.writers, args.seed)
+    if args.command == "collect-gold":
+        return _cmd_collect_gold()
     return _cmd_check_models()
 
 

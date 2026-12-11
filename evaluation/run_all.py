@@ -20,15 +20,16 @@ from pathlib import Path
 from crisislink.common.config import Config, load_config
 from crisislink.common.logging_setup import get_logger, setup_logging
 from crisislink.common.seed import set_seed
+from crisislink.data import stats as dataset_stats
 
 log = get_logger("evaluation")
 
 Step = Callable[[Config, Path], None]
 
-# name -> step function. Filled in from Phase 1 onwards, e.g.
-#   "dataset_stats": dataset_stats.run,      (Phase 1)
-#   "baselines": baselines.run,              (Phase 2)
-STEPS: dict[str, Step] = {}
+# name -> step function, one or more per phase.
+STEPS: dict[str, Step] = {
+    "dataset_stats": dataset_stats.run,  # Phase 1
+}
 
 
 def main(argv: list[str] | None = None) -> int:

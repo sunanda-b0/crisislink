@@ -48,3 +48,151 @@ report and the paper.
 `python -m pytest`: 44 passed (43 offline + 1 live Hugging Face Hub lookup).
 `python -m pre_commit run --all-files`: all hooks pass.
 `check-models`: 14/14 models found; revisions pinned.
+
+## Phase 1a — Public datasets (2026-12-11)
+
+### Built
+- Dataset registry under `datasets:` in `configs/default.yaml`. Each file has a URL pinned to a
+  commit or revision and a SHA-256. `python -m crisislink fetch-data` downloads into `data/raw/`,
+  skips files that are present and valid, and deletes any download whose checksum is wrong.
+- `configs/label_mapping.yaml` filled in and validated (`LabelMappingConfig`). Every source
+  label must have a rule, and an unlisted label stops `prepare-data` with an error.
+- `python -m crisislink prepare-data` writes `data/processed/public.parquet` (one row per
+  message: `actionable`, `category`, `weak_category`, `informative`, `lossy`, split, original
+  labels) and `public_report.json`.
+- Exact-duplicate removal across both sources after normalising text (removes `RT @user:`,
+  URLs, mentions, case, punctuation; keeps Kannada and other non-Latin letters). When copies sit
+  in different splits the test copy is kept, so no test message appears in training.
+- Evaluation step `dataset_stats` (`python evaluation/run_all.py --only dataset_stats`) writes
+  `dataset_overview.csv`, `dataset_categories.csv`, `dataset_weak_categories.csv`,
+  `dataset_label_mapping.csv`, `dataset_dedup.json`.
+
+### Data
+| Source | Where | Licence | Rows kept |
+|---|---|---|---|
+| HumAID (all events) | Hugging Face `QCRI/HumAID-all` @ `93470f4` | CC-BY-NC-SA-4.0 | 76,474 |
+| CrisisLexT26 | GitHub `sajao/CrisisLex` @ `f8f7137` | MIT repo; tweets under X terms | 24,484 |
+| Disaster Response Messages (Figure Eight / Appen) | Hugging Face `community-datasets/disaster_response_messages` @ `c62813f` | **unknown** (see P1-4) | 25,903 |
+
+Total after deduplication: 126,861 rows (3,609 duplicates dropped, mostly CrisisLexT26 retweets).
+
+Training-split labels across all sources: actionable = true 5,373; rescue 617; food_water 2,111;
+medical 7,104; shelter 3,712; missing_person 354; infrastructure_damage 7,078.
+
+### Decisions
+| # | Decision | Reason |
+|---|---|---|
+| D12 | Each row has three labels: `actionable` (task A), `category` (task B), `informative` (auxiliary). A label the source does not give is null and is masked out of the training loss. | The sources answer different questions. CrisisLexT26 says whether a tweet is informative, not whether it requests help. |
+| D13 | HumAID `requests_or_urgent_needs` → actionable = true, category = null, lossy. All other HumAID labels → actionable = false. | It is the only label close to "a request for help". |
+| D14 | CrisisLexT26 gives only actionable = **false** (for "Not related", "not informative", "Not applicable"). "Related and informative" → actionable unknown. | An informative tweet may or may not be a request. Its negatives are still reliable. |
+| D15 | Keyword rules give a **weak** need type (`weak_category`) to actionable rows with no category, only when exactly one category matches. Stored separately from `category`. | HumAID has no rescue / food-water labels. Phase 3 decides whether weak labels are used in training. |
+| D17 | Add Disaster Response Messages: `request` → actionable; `search_and_rescue`, `medical_help` / `medical_products`, `missing_people`, `food` / `water`, `shelter`, `infrastructure_related` → categories; `related` = 2 ("maybe") dropped. | The only public source with per-need labels and with direct requests from affected people (~10,800 SMS messages). Without it there are no real rescue or food/water examples. |
+| D18 | Multi-label sources get one category by dispatch urgency: rescue > medical > missing_person > food_water > shelter > infrastructure_damage > other (`category_priority`). Lossy when two needs other than `other` competed. | Task B is single-label (spec). Picking the most urgent need matches how the label is used later, in the priority score. |
+| D16 | CrisisLexT26 split by event: the 6 flood events are the test set (cross-disaster flood test); 10% of the rest (seeded) is dev. HumAID keeps its published train/dev/test split. | Cross-disaster testing (spec Phase 1) and comparability with the HumAID paper. |
+
+### Lossy mappings (D1)
+| Source label | Mapped to | What is lost |
+|---|---|---|
+| HumAID `requests_or_urgent_needs` | actionable, no category | Need type. Also see "Findings": most are general appeals, not specific requests. |
+| HumAID `displaced_people_and_evacuations` | shelter | Mostly reports of evacuations, not requests for shelter. |
+| HumAID `injured_or_dead_people` | medical | Mostly casualty counts, including deaths. |
+| HumAID `missing_or_found_people` | missing_person | Includes people who were found. |
+| HumAID `rescue_volunteering_or_donation_effort` | other | Rescue operations are reported here, but as news, not requests. |
+| CrisisLexT26 `Affected individuals` | no category | Mixes injured, dead, missing, displaced and trapped people. |
+
+### Findings
+- **HumAID and CrisisLexT26 have no `rescue` or `food_water` labels.** Disaster Response Messages
+  (D17) supplies them: food_water labels are clean (direct SMS such as "we have no water, no food").
+  **Rescue labels are noisy:** in a sample of 6 actionable rescue messages, about 2 were rescue
+  requests (one was "Which cream is good for skin blemishes?"). Rescue therefore still relies on
+  the synthetic Bengaluru data (Phase 1b), and its training labels may need a cleaning pass in Phase 3.
+- Weak keyword labels cover 23% of HumAID training requests (rescue 70, food/water 242,
+  medical 61, shelter 54).
+- **HumAID "requests" are mostly general appeals** ("Puerto Rico needs help", "please donate"),
+  not a person at a place asking for help. A sample of 30 unassigned training requests had about 3
+  specific requests. So HumAID positives for task A are noisy, and the headline task-A result must
+  use the gold set (D2).
+- **CrisisLexT26 has no positives for task A.**
+- **All public data is English** (Disaster Response text is an English translation). Kannada,
+  Hindi and code-mixed data come only from Phase 1b.
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P1-1 | `pandas==2.3.3` instead of the latest 3.1.2. | Windows Smart App Control blocks `pandas/_libs/testing.pyd` from 3.1.2 ("An Application Control policy has blocked this file"). 2.3.3 loads. Expect the same with other new compiled wheels (torch in Phase 3): try an older, well-known release first. |
+| P1-2 | HumAID is taken from the Hugging Face mirror (`QCRI/HumAID-all`, published by the dataset authors) instead of crisisnlp.qcri.org. | The QCRI server did not respond on 2026-12-11. The mirror has text and label but no event name or tweet ID, so HumAID rows have no `event`. |
+| P1-3 | TREC-IS not used (as planned in D3). | Tweet text needs the paid X API. |
+| P1-4 | Disaster Response Messages added although its licence is not stated. | Hugging Face lists the licence as unknown; Figure Eight released it as an open dataset and it is widely used in research. Used for research only, raw data not committed, and the report must state the licence is unclear. Drop it from `datasets:` if a licence problem appears; nothing else depends on it by name. |
+
+### Still to do in Phase 1 (1b)
+- Kannada / Hinglish / code-mixed request templates and synthetic generation (D2, D5).
+- Gold set: CSV schema, annotation guidelines, Label Studio config for NER (D11).
+
+### Test results
+`python -m pytest`: 72 passed (71 offline + 1 live Hugging Face Hub lookup). `python -m pre_commit run --all-files`: all hooks pass.
+
+## Phase 1b, part 1 — Gold-set writer kit (2026-12-11)
+
+### Built
+- `data/gold/scenario_cards.csv`: 100 scenario cards. Each describes a situation and its expected
+  labels (category, actionable, place, people, vulnerable people, needs, time), never the wording.
+- `python -m crisislink make-writer-packs --writers W1 W2 W3 W4`: one sheet per writer
+  (`data/gold/packs/`, UTF-8 with BOM so Excel keeps Kannada) and `assignment.csv`.
+  Packs for W1–W4 are generated: 38 messages each, 152 in total.
+- `python -m crisislink collect-gold`: merges returned sheets (`data/gold/returned/W1.csv` ...)
+  with the card labels into `data/gold/gold_messages.csv`, reports blank rows and mistakes,
+  and prints the language mix and duplicate-pair count. Rejects files that are not UTF-8.
+- `data/gold/WRITER_INSTRUCTIONS.md` (English and Kannada) and `data/gold/README.md` (how to run it).
+
+### Decisions
+| # | Decision | Reason |
+|---|---|---|
+| D19 | Gold messages are written by Kannada speakers from scenario cards, in whatever form they naturally type (Kannada script, Kannada in Latin letters, mixed, Hindi/Hinglish, English). Writers are asked to use Kannada for about 3 in 4 messages, and not to use translation or AI tools. | No public Kannada disaster dataset exists. Test data must be written by people, or the test only measures how well the model copes with text like the synthetic training data. |
+| D20 | 52 of the 100 cards are paired: role A (the person in the situation) and role B (a neighbour, relative, volunteer) go to two different writers. 17 cards are `near_of` another card (same street or landmark, different situation). | The two messages of a pair are a true duplicate written independently, with different details, as real repeat reports are. `near_of` cards are hard negatives for deduplication. |
+| D21 | Writer packs are balanced by category and size (seeded), and both roles of a pair never go to the same writer. Each message keeps its `writer_id`. | Allows per-writer analysis (does the model work for a writer it never saw?). |
+| D22 | Labels come from the card first (`label_status = card`). Two people then check each message against its labels, separately; their agreement is reported. | A writer may leave out details, so card labels are a starting point, not ground truth. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P1-5 | Gold set planned at ≥300 messages and ~100 duplicate pairs (D2); this kit produces 152 messages and 52 pairs. | Sized for 3–4 volunteer writers at about one hour each. More writers can be added by rerunning `make-writer-packs`; the cards support up to 152 messages, so more writers means fewer messages each, not a bigger set (more cards would be needed). |
+| P1-6 | The scenario cards were written in English, by Claude (the AI assistant that built this code). | Cards fix the situation and labels only; writers are told not to translate them. Some English wording may still carry over into messages; the report should say so. |
+
+### Still to do in Phase 1b
+- Label-checking tool for the two checkers, and the agreement (Cohen's kappa) script.
+- Label Studio configuration for entity spans (D11).
+- Synthetic Kannada / Hinglish training data (training only, D5).
+
+### Test results
+`python -m pytest -m "not network"`: 90 passed.
+
+## Phase 1b, part 2 — Scope change and the first real Kannada messages (2026-12-11)
+
+### Built
+- `data/gold/team_messages.csv`: 61 Kannada messages written by two people, one situation at a time in a chat session, saved verbatim. `team_1` (project team member): 40 role-A messages, Kannada script with English words. `friend_1` (not on the team): 21 messages (13 role A, 8 role B) in Kannada typed in English letters. The 8 role-B messages describe the same incidents as `team_1` messages: 8 cross-writer duplicate pairs.
+- `data/gold/README.md`: how these messages were collected, what was left out, and the one edit.
+- Test that the messages point at real cards, use valid roles and script codes, and that no writer has both roles of a card.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D23 | Scope: one multilingual system for flood help requests, not a Kannada system. It is tested on **real** non-English messages from several languages: the Haitian Creole originals in Disaster Response Messages, the Spanish / Italian / Portuguese tweets in CrisisLexT26, these Kannada messages, and any further public sets that can be downloaded and checked. XLM-R is trained next to MuRIL and both are compared. | The aim (project owner, 2026-12-11) is to serve people whatever language they write in. Kannada came from using Bengaluru as the case study. Bengaluru stays the demo city for geocoding, deduplication and routing. |
+| D24 | Test data must be written by people. Text written or rewritten by an AI tool is never test data; it may be training data, labelled synthetic. When the origin of a message is unclear, it stays out of the test set until the writer confirms. | Generated text is cleaner and more uniform than real messages, so a test on it overstates accuracy. |
+| D25 | Gold messages may also be collected in chat: a scenario is shown, the writer replies, the reply is saved unchanged with `writer_id`, `card_id`, `role` and script. | The writer kit (part 1) needs volunteers who type a whole sheet; speaking or typing one reply at a time was easier for the people available. |
+
+### Deviations
+| # | Deviation | Reason / effect |
+|---|---|---|
+| P1-7 | The spec's headline contribution "a Kannada and code-mixed disaster dataset" becomes "multilingual triage tested on real messages in several languages"; the Kannada set is one test language. | D23. The Kannada set is small (61 messages, 2 writers) and is reported as such. |
+| P1-8 | Two sets of "completed" writer packs received on 2026-12-11 were not used. | Both were generated: a few fixed sentences with place names swapped in, often contradicting the situation. They were never saved to the project. |
+| P1-9 | One `friend_1` message (helpline, C083-A) was left out, and one phone number that looked real (F1-020) was replaced with `90000 00000`. | The helpline message carried a "sample/fictitious number" note and markdown bold, which reads as tool-written. The writer confirmed the rest are their own words. |
+
+### Known limits of the Kannada messages
+- `team_1` is on the project team. `team_1` messages are long and complete (median 32 words); real messages are often shorter.
+- Only two writers. Labels so far come from the cards (`label_status = card`); the two-checker pass is still to do.
+
+### Still to do in Phase 1b
+- Label-checking sheet for two checkers, and the agreement (Cohen's kappa) script.
+- Real multilingual test set: Disaster Response `original` text and CrisisLexT26 non-English tweets; search for further public sets (for example Hindi/Hinglish or Nepali disaster tweets).
+- Label Studio configuration for entity spans (D11).
+- Synthetic training data (training only, D24).

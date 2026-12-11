@@ -12,7 +12,7 @@ The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur).
 Everything runs locally on a laptop CPU using open models (Hugging Face), OpenStreetMap
 and OR-Tools. No paid APIs are used.
 
-> **Status:** Phase 0 (setup). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for progress
+> **Status:** Phase 1a (public datasets) done; Phase 1b in progress (61 real Kannada messages from two writers collected; multilingual real-data test set next, see `data/gold/README.md`). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for progress
 > and design decisions.
 
 ## Windows setup (fresh machine)
@@ -83,6 +83,18 @@ python -m crisislink check-models
 This checks that every model in `configs/default.yaml` exists, and writes its exact
 revision and size to `models/manifest.json`. That file is committed so runs are
 reproducible. Model weights are downloaded later, in the phase that needs them.
+
+## Data
+
+```powershell
+python -m crisislink fetch-data      # download HumAID, CrisisLexT26, Disaster Response Messages (~15 MB)
+python -m crisislink prepare-data    # build data/processed/public.parquet
+python evaluation/run_all.py --only dataset_stats
+```
+
+Every download is checked against the SHA-256 pinned in `configs/default.yaml`. Raw tweets are
+never committed (X/Twitter terms; HumAID is CC-BY-NC-SA-4.0, non-commercial; Disaster Response Messages has no stated licence).
+How source labels map to CrisisLink labels is in `configs/label_mapping.yaml`.
 
 ## Configuration
 

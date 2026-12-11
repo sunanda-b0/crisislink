@@ -1,0 +1,287 @@
+source,source_label,actionable,category,informative,lossy,rows
+crisislext26,informativeness=Not applicable | information_type=Not applicable,False,other,False,False,1
+crisislext26,informativeness=Not related | information_type=Not applicable,False,other,False,False,1
+crisislext26,informativeness=Not related | information_type=Infrastructure and utilities,False,infrastructure_damage,False,False,3
+crisislext26,informativeness=Not related | information_type=Other Useful Information,False,other,False,False,3
+crisislext26,informativeness=Related - but not informative | information_type=Not labeled,False,<unknown>,False,False,30
+crisislext26,informativeness=Related and informative | information_type=Not labeled,<unknown>,<unknown>,True,False,43
+crisislext26,informativeness=Related - but not informative | information_type=Caution and advice,False,other,False,False,113
+crisislext26,informativeness=Related - but not informative | information_type=Infrastructure and utilities,False,infrastructure_damage,False,False,117
+crisislext26,informativeness=Related - but not informative | information_type=Affected individuals,False,<unknown>,False,True,289
+crisislext26,informativeness=Related - but not informative | information_type=Donations and volunteering,False,other,False,False,308
+crisislext26,informativeness=Related and informative | information_type=Not applicable,<unknown>,other,True,False,308
+crisislext26,informativeness=Not applicable | information_type=Not labeled,False,<unknown>,False,False,448
+crisislext26,informativeness=Related and informative | information_type=Sympathy and support,<unknown>,other,True,False,620
+crisislext26,informativeness=Related - but not informative | information_type=Not applicable,False,other,False,False,717
+crisislext26,informativeness=Related and informative | information_type=Infrastructure and utilities,<unknown>,infrastructure_damage,True,False,1319
+crisislext26,informativeness=Related and informative | information_type=Donations and volunteering,<unknown>,other,True,False,1768
+crisislext26,informativeness=Related - but not informative | information_type=Other Useful Information,False,other,False,False,1862
+crisislext26,informativeness=Related and informative | information_type=Caution and advice,<unknown>,other,True,False,1878
+crisislext26,informativeness=Not related | information_type=Not labeled,False,<unknown>,False,False,2584
+crisislext26,informativeness=Related - but not informative | information_type=Sympathy and support,False,other,False,False,3270
+crisislext26,informativeness=Related and informative | information_type=Affected individuals,<unknown>,<unknown>,True,True,3887
+crisislext26,informativeness=Related and informative | information_type=Other Useful Information,<unknown>,other,True,False,4915
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,missing_person,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,missing_person,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,missing_person,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,missing_person,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,missing_person,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,rescue,True,True,1
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,rescue,True,True,1
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,True,food_water,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,True,food_water,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,True,medical,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,rescue,True,True,2
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,rescue,True,True,2
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,rescue,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,rescue,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,True,medical,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,medical,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,3
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,3
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,4
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,4
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,4
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,4
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,missing_person,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,medical,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,True,medical,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,rescue,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,4
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,rescue,True,True,4
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,5
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,5
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,5
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,rescue,True,True,5
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,5
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,medical,True,True,5
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,True,medical,True,True,5
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,medical,True,True,5
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,rescue,True,True,5
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,rescue,True,True,5
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,missing_person,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,medical,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,6
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,6
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,7
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,7
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,7
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,7
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,7
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,7
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,False,food_water,True,True,8
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,8
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,rescue,True,True,8
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,8
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,True,medical,True,True,8
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,8
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,True,medical,True,True,8
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,rescue,True,True,8
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,8
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,10
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,10
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,10
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,10
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,10
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,10
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,medical,True,True,10
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,11
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,rescue,True,True,11
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,11
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,11
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,False,food_water,True,True,12
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,12
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=1,True,food_water,True,True,12
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,12
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,missing_person,True,True,13
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,13
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,medical,True,True,13
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,13
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,13
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,rescue,True,True,13
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=1,True,food_water,True,True,14
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,14
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,15
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,15
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,rescue,True,True,15
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=1,False,food_water,True,True,16
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,16
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,16
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,16
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,True,16
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,17
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,17
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,medical,True,True,17
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,18
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,medical,True,True,18
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,False,food_water,True,True,19
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,19
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,True,food_water,True,True,19
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,19
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,20
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,20
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,medical,True,True,22
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,22
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,medical,True,True,23
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,24
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,25
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=1,True,food_water,True,True,25
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,missing_person,True,False,25
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,25
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,False,food_water,True,True,27
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,True,27
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,True,food_water,True,True,28
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=1 | infrastructure_related=0,False,food_water,True,True,32
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,medical,True,True,32
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,33
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,medical,True,True,33
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,33
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,35
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,35
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,medical,True,True,35
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,36
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,medical,True,True,36
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,medical,True,True,39
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,rescue,True,True,43
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,True,44
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,45
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=1,False,food_water,True,True,46
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,medical,True,True,48
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,False,48
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=1,False,food_water,True,True,52
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,True,shelter,True,True,52
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,False,57
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,True,infrastructure_damage,True,True,64
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,True,66
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,False,food_water,True,False,72
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=1 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,missing_person,True,False,72
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,False,food_water,True,True,75
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,medical,True,True,75
+disaster_response,related=1 | request=1 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,rescue,True,False,82
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,True,food_water,True,False,119
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,False,121
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=1 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,False,142
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=1,False,shelter,True,True,144
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=1 | infrastructure_related=0,True,food_water,True,True,156
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=1 | infrastructure_related=0,True,food_water,True,True,161
+disaster_response,related=1 | request=0 | search_and_rescue=1 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,rescue,True,False,215
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,medical,True,False,225
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=1 | shelter=0 | infrastructure_related=0,True,food_water,True,False,226
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=1 | shelter=0 | infrastructure_related=0,False,food_water,True,False,270
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,False,shelter,True,False,461
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=1 | infrastructure_related=0,True,shelter,True,False,466
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,True,food_water,True,False,599
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=1 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,medical,True,False,644
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=1,False,infrastructure_damage,True,True,681
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=1 | water=0 | shelter=0 | infrastructure_related=0,False,food_water,True,False,687
+disaster_response,related=1 | request=1 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,True,other,True,False,1410
+disaster_response,related=0 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,other,False,False,6072
+disaster_response,related=1 | request=0 | search_and_rescue=0 | medical_help=0 | medical_products=0 | missing_people=0 | food=0 | water=0 | shelter=0 | infrastructure_related=0,False,other,True,False,10485
+humaid,class_label=missing_or_found_people,False,missing_person,True,True,358
+humaid,class_label=requests_or_urgent_needs,True,<unknown>,True,True,2618
+humaid,class_label=displaced_people_and_evacuations,False,shelter,True,True,3999
+humaid,class_label=caution_and_advice,False,other,True,False,5394
+humaid,class_label=not_humanitarian,False,other,False,False,6296
+humaid,class_label=injured_or_dead_people,False,medical,True,True,7302
+humaid,class_label=infrastructure_and_utility_damage,False,infrastructure_damage,True,False,8161
+humaid,class_label=sympathy_and_support,False,other,False,False,8926
+humaid,class_label=other_relevant_information,False,other,True,False,12144
+humaid,class_label=rescue_volunteering_or_donation_effort,False,other,True,True,21276

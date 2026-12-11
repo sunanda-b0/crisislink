@@ -119,6 +119,27 @@ class GeocodingConfig(_Strict):
     embedding_model: str
 
 
+class DatasetFile(_Strict):
+    """One downloadable file of a public dataset, pinned by SHA-256."""
+
+    url: str
+    path: str  # relative to data/raw/
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class DatasetSpec(_Strict):
+    """One public dataset (Phase 1). Files are downloaded by ``python -m crisislink fetch-data``."""
+
+    description: str
+    homepage: str
+    licence: str
+    files: list[DatasetFile] = Field(min_length=1)
+    # Events (sub-folders) held out as the test split, for cross-disaster testing.
+    test_events: list[str] = Field(default_factory=list)
+    # Fraction of the non-test rows used as dev, when the dataset has no dev split.
+    dev_fraction: float | None = Field(default=None, gt=0, lt=1)
+
+
 class AppConfig(_Strict):
     """Contents of ``configs/default.yaml``."""
 
@@ -131,6 +152,7 @@ class AppConfig(_Strict):
     dedup: DedupConfig
     geocoding: GeocodingConfig
     models: dict[str, ModelSpec]
+    datasets: dict[str, DatasetSpec] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _model_keys_exist(self) -> AppConfig:
@@ -152,6 +174,81 @@ class AppConfig(_Strict):
     def model(self, key: str) -> ModelSpec:
         """Return the registry entry for ``key`` (e.g. ``cfg.app.model(cfg.app.nlp.encoder)``)."""
         return self.models[key]
+
+
+class LabelRule(_Strict):
+    """What one source label means in CrisisLink terms. ``None`` = the label says nothing."""
+
+    drop: bool = False  # discard rows with this label (e.g. "dont_know_cant_judge")
+    category: str | None = None
+    actionable: bool | None = None  # a genuine request for help (task A)
+    informative: bool | None = None  # crisis-related and informative (auxiliary)
+    lossy: bool = False  # the mapping loses or blurs information (see CHANGELOG D1)
+    note: str | None = None
+
+
+class SourceMapping(_Strict):
+    """Per source dataset: field name -> source label -> rule. Every label must be listed."""
+
+    fields: dict[str, dict[str, LabelRule]] = Field(min_length=1)
+    # Multi-label sources: when several fields give a category, the first in this list wins.
+    # Must list every category the fields use.
+    category_priority: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _priority_complete(self) -> SourceMapping:
+        if self.category_priority is None:
+            return self
+        used = {
+            rule.category
+            for labels in self.fields.values()
+            for rule in labels.values()
+            if rule.category is not None
+        }
+        missing = used - set(self.category_priority)
+        if missing:
+            raise ValueError(f"category_priority is missing categories {sorted(missing)}")
+        return self
+
+
+class WeakCategoryConfig(_Strict):
+    """Keyword rules giving a *weak* need type to actionable rows that have no category.
+
+    A row gets a weak category only when the keywords of exactly one category match.
+    Keywords are matched case-insensitively at the start of a word (``evacuat`` matches
+    ``evacuate`` and ``evacuation``).
+    """
+
+    keywords: dict[str, list[str]] = Field(min_length=1)
+
+
+class LabelMappingConfig(_Strict):
+    """Contents of ``configs/label_mapping.yaml``."""
+
+    categories: list[str] = Field(min_length=2)
+    sources: dict[str, SourceMapping] = Field(default_factory=dict)
+    weak_category: WeakCategoryConfig | None = None
+
+    @model_validator(mode="after")
+    def _categories_known(self) -> LabelMappingConfig:
+        known = set(self.categories)
+        if "other" not in known:
+            raise ValueError("categories must include 'other'")
+        for src, mapping in self.sources.items():
+            unknown = set(mapping.category_priority or []) - known
+            if unknown:
+                raise ValueError(f"{src}.category_priority: unknown categories {sorted(unknown)}")
+            for field, labels in mapping.fields.items():
+                for label, rule in labels.items():
+                    if rule.category is not None and rule.category not in known:
+                        raise ValueError(
+                            f"{src}.{field}.{label!r}: unknown category {rule.category!r}"
+                        )
+        if self.weak_category:
+            unknown = set(self.weak_category.keywords) - known
+            if unknown:
+                raise ValueError(f"weak_category uses unknown categories {unknown}")
+        return self
 
 
 class PriorityWeights(_Strict):
@@ -231,7 +328,7 @@ class Config(BaseModel):
     priority: PriorityConfig
     allocation: AllocationConfig
     simulation: SimulationConfig
-    label_mapping: dict[str, Any]
+    label_mapping: LabelMappingConfig
     env: EnvSettings
 
     def path(self, name: Literal["data", "models", "logs", "results"]) -> Path:
@@ -300,7 +397,7 @@ def load_config(root: Path | None = None) -> Config:
         priority=PriorityConfig.model_validate(_read_yaml(cfg_dir / "priority.yaml")),
         allocation=AllocationConfig.model_validate(_read_yaml(cfg_dir / "allocation.yaml")),
         simulation=SimulationConfig.model_validate(_read_yaml(cfg_dir / "simulation.yaml")),
-        label_mapping=_read_yaml(cfg_dir / "label_mapping.yaml"),
+        label_mapping=LabelMappingConfig.model_validate(_read_yaml(cfg_dir / "label_mapping.yaml")),
         env=env,
     )
     cfg.validate_scenarios()

@@ -115,3 +115,53 @@ models:
     role: Transliteration for data generation
     runtime: colab
     licence: mit
+
+# Public datasets (Phase 1). `python -m crisislink fetch-data` downloads each file into
+# data/raw/<path> and checks its SHA-256. URLs are pinned to a commit / revision.
+# Tweet text stays subject to X/Twitter's terms: raw files are never committed.
+datasets:
+  humaid:
+    description: HumAID all-events set, 76,484 English disaster tweets, 10 humanitarian labels
+    homepage: https://crisisnlp.qcri.org/humaid_dataset
+    licence: cc-by-nc-sa-4.0
+    files:
+      - url: https://huggingface.co/datasets/QCRI/HumAID-all/resolve/93470f414471ae7464f4080b8a5a2b4f0f3226f5/data/train-00000-of-00001.parquet
+        path: humaid/train.parquet
+        sha256: 7e8b5d898ab119da3b9b219cd2b04a33fff0ae264857ebc8c51c6e5dd6788d28
+      - url: https://huggingface.co/datasets/QCRI/HumAID-all/resolve/93470f414471ae7464f4080b8a5a2b4f0f3226f5/data/validation-00000-of-00001.parquet
+        path: humaid/validation.parquet
+        sha256: eacbb171c04392afa0096961ae30c87ed013bb08a259cf904d2b2268941c7952
+      - url: https://huggingface.co/datasets/QCRI/HumAID-all/resolve/93470f414471ae7464f4080b8a5a2b4f0f3226f5/data/test-00000-of-00001.parquet
+        path: humaid/test.parquet
+        sha256: 12b733d2f0f3e54af79ff372567bed7ecb7562a329f4d81f9acf94cae784edcf
+  crisislext26:
+    description: CrisisLexT26, ~28K crowd-labelled tweets from 26 crises (2012-2013)
+    homepage: https://crisislex.org/data-collections.html
+    licence: MIT (repository); tweet text under X/Twitter terms, research use
+    files:
+      - url: https://github.com/sajao/CrisisLex/raw/f8f71376afbe72868ddcadec227e78b159e43c28/releases/CrisisLexT26-v1.0.zip
+        path: crisislext26/CrisisLexT26-v1.0.zip
+        sha256: 2f3c8ff38ae3ec182339bb25bcfce0c312538d19d6e3736bb3be623f15e8ce82
+    # The six flood events are held out: a cross-disaster flood test set.
+    test_events:
+      - 2012_Philipinnes_floods
+      - 2013_Alberta_floods
+      - 2013_Colorado_floods
+      - 2013_Manila_floods
+      - 2013_Queensland_floods
+      - 2013_Sardinia_floods
+    dev_fraction: 0.1
+  disaster_response:
+    description: Figure Eight / Appen Disaster Response Messages, 26,248 messages (mostly 2010 Haiti SMS, English translation) with 36 need labels
+    homepage: https://huggingface.co/datasets/community-datasets/disaster_response_messages
+    licence: unknown (released by Figure Eight as an open dataset; no explicit terms found)
+    files:
+      - url: https://huggingface.co/datasets/community-datasets/disaster_response_messages/resolve/c62813f72d9723bcbc3e3075fc0d149ca9981077/data/train-00000-of-00001.parquet
+        path: disaster_response/train.parquet
+        sha256: 4287f7b70f24b0026565fe1017be00694702188275c422e1fbcb92b93a0e3196
+      - url: https://huggingface.co/datasets/community-datasets/disaster_response_messages/resolve/c62813f72d9723bcbc3e3075fc0d149ca9981077/data/validation-00000-of-00001.parquet
+        path: disaster_response/validation.parquet
+        sha256: 8a3c3f415cdb659113d9a2e956b1ce15cceaebd12d21b12a815d965a3810ea54
+      - url: https://huggingface.co/datasets/community-datasets/disaster_response_messages/resolve/c62813f72d9723bcbc3e3075fc0d149ca9981077/data/test-00000-of-00001.parquet
+        path: disaster_response/test.parquet
+        sha256: ae38ee653cfe31d712b8d8b36114f2106d064855ce76e577b1d2b768bb1a26e0

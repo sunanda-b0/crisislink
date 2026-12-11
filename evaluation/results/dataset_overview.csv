@@ -1,0 +1,10 @@
+source,split,rows,actionable_true,actionable_false,actionable_unknown,informative_true,informative_false,informative_unknown,lossy_rows
+crisislext26,dev,2092,0,895,1197,1197,895,0,406
+crisislext26,test,5606,0,1837,3769,3769,1837,0,697
+crisislext26,train,16786,0,7014,9772,9772,7014,0,3073
+disaster_response,dev,2547,421,2126,0,1920,627,0,344
+disaster_response,test,2609,497,2112,0,2199,410,0,255
+disaster_response,train,20747,3540,17207,0,15712,5035,0,2806
+humaid,dev,7792,264,7528,0,6239,1553,0,3623
+humaid,test,15158,521,14637,0,12141,3017,0,7047
+humaid,train,53524,1833,51691,0,42872,10652,0,24883

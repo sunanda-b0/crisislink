@@ -1,0 +1,17 @@
+source,split,weak_category,rows
+humaid,dev,<unknown>,201
+humaid,dev,food_water,36
+humaid,dev,medical,9
+humaid,dev,rescue,11
+humaid,dev,shelter,7
+humaid,test,<unknown>,386
+humaid,test,food_water,71
+humaid,test,medical,24
+humaid,test,missing_person,2
+humaid,test,rescue,25
+humaid,test,shelter,13
+humaid,train,<unknown>,1406
+humaid,train,food_water,242
+humaid,train,medical,61
+humaid,train,rescue,70
+humaid,train,shelter,54
