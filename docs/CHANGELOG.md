@@ -355,3 +355,87 @@ Findings:
 
 ### Test results
 `python -m pytest -m "not network"`: see the commit; ruff clean.
+
+## Phase 4 — Geocoding and deduplication (2026-12-12)
+
+Phase 3 (multilingual encoders) runs for hours on the CPU; its results are recorded in their own
+section when the run ends. The encoder module (`nlp/encoders.py`) is committed here because
+dedup uses it.
+
+### Built
+- `geocoding/gazetteer.py`, CLI `fetch-gazetteer`: named places in east Bengaluru from
+  OpenStreetMap through the Overpass API (public mirrors, retried with back-off), saved to
+  `data/raw/osm/east_bengaluru.json` (not committed). `build_gazetteer` makes one row per
+  (place, name variant): 10,010 names for 6,782 places, 2,756 of them in Kannada script.
+  Map data © OpenStreetMap contributors, ODbL 1.0.
+- `preprocessing/translit.py`: rule-based Kannada → Latin transliteration and Kannada case-ending
+  stripping ("ಬೆಳ್ಳಂದೂರಲ್ಲಿ" → "ಬೆಳ್ಳಂದೂರು" → "bellanduuru"), for OSM places with no Kannada name.
+- `geocoding/geocoder.py`: mention → place in five steps: exact name → spelling key
+  (oo/u, ee/i, aspirates, w/v, generic words, "kere" = lake) → Kannada stem → transliteration →
+  character n-gram fuzzy match (cosine ≥ 0.8; 0.75 for Kannada). A bare name means the area,
+  not a bus stop of the same name; a kind word ("lake", "gate") selects that kind. For a message,
+  the most specific place wins, and points of a common name are re-ranked by the message's other
+  places (`+context`).
+- `geocoding/evaluate.py`, `run_all.py` step `geocoding`.
+- `dedup/incidents.py`: spatio-temporal text clustering (spec Layer 5): two messages are linked
+  when text cosine, distance and arrival gap are all within their thresholds; DBSCAN
+  (`eps = 1`, `min_samples = 1`) on `max((1 − cos)/(1 − τ), d/D, Δt/T)`. A message without a
+  place is never linked. Pairwise P/R/F1 and B-cubed metrics; `make_incidents`.
+- `dedup/evaluate.py`, `run_all.py` step `dedup`.
+- `nlp/encoders.py`: frozen multilingual sentence encoders at pinned revisions, embedding cache.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D34 | Gazetteer from OSM through Overpass, with hand-made aliases (`data/gazetteer/aliases.csv`) linked to OSM names by `osm_name`. Levels: 1 landmark, 2 locality (lakes included), 3 area. | Spec: offline, no paid geocoding API. OSM is the only free source with Kannada names. |
+| D35 | Kannada mentions that match no Kannada OSM name are transliterated by rule and matched against Latin names. | 2,756 of 10,010 names have a Kannada form; e.g. Panathur has none. |
+| D36 | Dedup uses MiniLM (`paraphrase-multilingual-MiniLM-L12-v2`, 64 tokens) with cosine ≥ 0.4, ≤ 300 m, ≤ 60 min. | Best of MiniLM, LaBSE and char TF-IDF under cross-validation; every fold chose these thresholds. Confirms D10's default. |
+| D37 | Thresholds are tuned with card-grouped 4-fold CV on the gold set. Each fold's thresholds are tuned on the other folds; the **whole** set is then clustered with them, and only the held-out fold's messages and pairs are scored. | Only one labelled set exists (61 messages, 53 incidents, 8 cross-writer pairs). Clustering a held-out fold alone hides wrong merges across folds; a first version did that and reported precision 1.0. |
+
+### Results
+Geocoding (`geocoding.json`): 57 gold messages whose card names a place (4 name none).
+
+| Mentions | Within 500 m | Within 1 km |
+|---|---|---|
+| Checked LOCATION marks | 96.5% (55/57) | 96.5% |
+| Rule extractor (end to end) | 96.5% | 96.5% |
+| Checked marks, OSM names only (no hand-made aliases) | 96.5% | 96.5% |
+
+By script (rule mentions): mixed 36/37, romanised 15/16, Kannada script 4/4. Resolution steps
+used: exact 45, Kannada stem 9, exact + context 4, fuzzy 1. Both failures are one
+duplicate pair (T1-011, F1-008): the message names the hospital road ("Old Airport Road") as
+well as the home area, and the road is chosen (4.1 km off).
+
+Dedup (`dedup_scores.csv`), card-grouped CV unless noted:
+
+| Setting | Pair P | Pair R | Pair F1 | B³ F1 | Wrong merges |
+|---|---|---|---|---|---|
+| No dedup | 1.00 | 0.00 | 0.00 | 0.930 | 0 |
+| **MiniLM** (text + place + time) | 0.64 | 0.88 | **0.74** | **0.964** | 4 |
+| LaBSE | 0.56 | 0.63 | 0.59 | 0.948 | 4 |
+| Char TF-IDF | 0.33 | 0.25 | 0.29 | 0.936 | 4 |
+| Place + time only | 0.53 | 1.00 | 0.70 | 0.951 | 7 |
+| MiniLM text only (no place/time limit) | 0.00 | 0.00 | 0.00 | 0.788 | 137 |
+
+- 7 of 8 true pairs merged. The miss (Munnekollal, T1-023/F1-016) has the right place and time
+  but the two writers' texts are dissimilar (cosine < 0.4).
+- 3 of the 4 wrong merges are different situations at the same place within the hour; one
+  (C070/C007) is a designed hard negative (D20). Of the 4 `near_of` hard-negative card pairs in
+  the gold set, 1 is merged.
+- Text alone is useless here: every message is about flooding in the same few streets, so place
+  and time do most of the work and text mainly separates neighbours.
+- Cosine of true pairs vs other pairs (median vs 95th percentile): MiniLM 0.49 vs 0.78,
+  LaBSE 0.57 vs 0.56.
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P4-1 | Geocoding scores are optimistic. | Part of `aliases.csv` was written after reading the gold messages. Truth points come from the same gazetteer, so the test is "does the mention reach the right gazetteer place", not GPS accuracy. The OSM-only ablation (no aliases) scores the same, which limits the first bias. |
+| P4-2 | A message naming two unrelated places (home area and a road) can resolve to the wrong one. | Most-specific-first is a rule; the two failures show its limit. Future work: ask the sender, or prefer places near the people-count/need words. |
+| P4-3 | The fuzzy threshold is 0.75 for Kannada (0.8 for Latin). | Kannada spellings vary more after transliteration; set while looking at the OSM-only failures, so tuned on the test set. |
+| P4-4 | The 60-minute window fits the scenario cards by design: the gap between the two reports of a pair is 10–50 minutes. | Real repeat reports can arrive hours apart; the window is configurable and the simulator uses the same value. |
+| P4-5 | The spec's "held-out set of labelled duplicate pairs" is the 8 gold pairs under cross-validation, not a separate set. | No other human-written duplicate pairs exist. Synthetic pairs are not used for tuning (D24). |
+| P4-6 | `torch==2.15.0+cpu`, `transformers==5.27.1` and their tokenizer libraries added to `requirements.txt` (CPU wheel index). | Needed for the frozen encoders (D33, D36). |
+
+### Test results
+`python -m pytest -m "not network"`: see the commit; ruff clean.

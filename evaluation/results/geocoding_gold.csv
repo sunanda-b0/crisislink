@@ -1,0 +1,184 @@
+message_id,source,script,writer_id,actionable,truth_place,truth_found,mentions,matched,level,method,error_km
+T1-001,gold_mentions,kannada_english_mix,team_1,False,Bellandur,True,ಬೆಳ್ಳಂದೂರಲ್ಲಿರ್ತೀವಿ,Bellanduru,3.0,kannada_stem,0.192
+T1-001,rule_mentions,kannada_english_mix,team_1,False,Bellandur,True,ಬೆಳ್ಳಂದೂರಲ್ಲಿರ್ತೀವಿ,Bellanduru,3.0,kannada_stem,0.192
+T1-001,gold_mentions_osm_only,kannada_english_mix,team_1,False,Bellandur,True,ಬೆಳ್ಳಂದೂರಲ್ಲಿರ್ತೀವಿ,Bellanduru,3.0,kannada_stem,0.192
+T1-002,gold_mentions,kannada_script,team_1,True,Yemalur,True,ಯಮಲೂರು,Yemaluru,2.0,exact,0.142
+T1-002,rule_mentions,kannada_script,team_1,True,Yemalur,True,ಯಮಲೂರು,Yemaluru,2.0,exact,0.142
+T1-002,gold_mentions_osm_only,kannada_script,team_1,True,Yemalur,True,ಯಮಲೂರು,Yemaluru,2.0,exact,0.142
+T1-003,gold_mentions,kannada_script,team_1,True,Kadubeesanahalli,True,ಕಡುಬೇಸಿನಹಳ್ಳಿ,Kadubeesanahalli Underpass,1.0,exact,0.0
+T1-003,rule_mentions,kannada_script,team_1,True,Kadubeesanahalli,True,ಕಡುಬೇಸಿನಹಳ್ಳಿ,Kadubeesanahalli Underpass,1.0,exact,0.0
+T1-003,gold_mentions_osm_only,kannada_script,team_1,True,Kadubeesanahalli,True,ಕಡುಬೇಸಿನಹಳ್ಳಿ,Kaadubeesanahalli,2.0,fuzzy:0.79,0.174
+T1-004,gold_mentions,kannada_english_mix,team_1,True,Ecospace,True,Ecospace | Bellandur,Ecospace,1.0,exact,0.0
+T1-004,rule_mentions,kannada_english_mix,team_1,True,Ecospace,True,Ecospace | Bellandur,Ecospace,1.0,exact,0.0
+T1-004,gold_mentions_osm_only,kannada_english_mix,team_1,True,Ecospace,True,Ecospace | Bellandur,Ecospace,1.0,exact,0.0
+T1-005,gold_mentions,kannada_english_mix,team_1,True,Bellandur gate,True,Bellandur gate,Bellanduru Gate,1.0,exact,0.0
+T1-005,rule_mentions,kannada_english_mix,team_1,True,Bellandur gate,True,Bellandur gate,Bellanduru Gate,1.0,exact,0.0
+T1-005,gold_mentions_osm_only,kannada_english_mix,team_1,True,Bellandur gate,True,Bellandur gate,Bellanduru Gate,1.0,spelling,0.0
+T1-006,gold_mentions,kannada_english_mix,team_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-006,rule_mentions,kannada_english_mix,team_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-006,gold_mentions_osm_only,kannada_english_mix,team_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-007,gold_mentions,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+T1-007,rule_mentions,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+T1-007,gold_mentions_osm_only,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+T1-008,gold_mentions,kannada_script,team_1,True,Panathur,True,ಪನತ್ತೂರು,Panathur,3.0,kannada_stem,0.0
+T1-008,rule_mentions,kannada_script,team_1,True,Panathur,True,ಪನತ್ತೂರು,Panathur,3.0,kannada_stem,0.0
+T1-008,gold_mentions_osm_only,kannada_script,team_1,True,Panathur,True,ಪನತ್ತೂರು,Panathur,3.0,translit,0.0
+T1-009,gold_mentions,kannada_english_mix,team_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+T1-009,rule_mentions,kannada_english_mix,team_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+T1-009,gold_mentions_osm_only,kannada_english_mix,team_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+T1-010,gold_mentions,kannada_english_mix,team_1,False,,False,,,,,
+T1-010,rule_mentions,kannada_english_mix,team_1,False,,False,,,,,
+T1-010,gold_mentions_osm_only,kannada_english_mix,team_1,False,,False,,,,,
+T1-011,gold_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,Old Airport Road | ಮಹದೇವಪುರದಲ್ಲಿ,HAL Old Airport Road,1.0,exact+context,4.126
+T1-011,rule_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,Old Airport Road | ಮಹದೇವಪುರದಲ್ಲಿ,HAL Old Airport Road,1.0,exact+context,4.126
+T1-011,gold_mentions_osm_only,kannada_english_mix,team_1,True,Mahadevapura,True,Old Airport Road | ಮಹದೇವಪುರದಲ್ಲಿ,HAL Old Airport Road,1.0,exact+context,4.126
+T1-012,gold_mentions,kannada_english_mix,team_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+T1-012,rule_mentions,kannada_english_mix,team_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+T1-012,gold_mentions_osm_only,kannada_english_mix,team_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,spelling,0.049
+T1-013,gold_mentions,kannada_english_mix,team_1,False,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-013,rule_mentions,kannada_english_mix,team_1,False,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-013,gold_mentions_osm_only,kannada_english_mix,team_1,False,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+T1-014,gold_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದ,Mahadevapura,3.0,kannada_stem,0.0
+T1-014,rule_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದ,Mahadevapura,3.0,kannada_stem,0.0
+T1-014,gold_mentions_osm_only,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದ,Mahadevapura,3.0,kannada_stem,0.327
+T1-015,gold_mentions,kannada_english_mix,team_1,True,Kaikondrahalli lake,True,Kaikondrahalli lake,Kaikondrahalli Lake,2.0,exact,0.0
+T1-015,rule_mentions,kannada_english_mix,team_1,True,Kaikondrahalli lake,True,Kaikondrahalli lake,Kaikondrahalli Lake,2.0,exact,0.0
+T1-015,gold_mentions_osm_only,kannada_english_mix,team_1,True,Kaikondrahalli lake,True,Kaikondrahalli lake,Kaikondrahalli Lake,2.0,exact,0.0
+T1-016,gold_mentions,kannada_english_mix,team_1,True,Kadubeesanahalli bridge,True,Kadubeesanahalli bridge,Kadubeesanahalli Underpass,1.0,exact,0.0
+T1-016,rule_mentions,kannada_english_mix,team_1,True,Kadubeesanahalli bridge,True,Kadubeesanahalli bridge,Kadubeesanahalli Underpass,1.0,exact,0.0
+T1-016,gold_mentions_osm_only,kannada_english_mix,team_1,True,Kadubeesanahalli bridge,True,Kadubeesanahalli bridge,Kaadubeesanahalli,2.0,fuzzy:0.83,0.174
+T1-017,gold_mentions,kannada_english_mix,team_1,True,Doddanekkundi,True,Doddanekkundi,Doddanekundi,2.0,exact,0.0
+T1-017,rule_mentions,kannada_english_mix,team_1,True,Doddanekkundi,True,Doddanekkundi,Doddanekundi,2.0,exact,0.0
+T1-017,gold_mentions_osm_only,kannada_english_mix,team_1,True,Doddanekkundi,True,Doddanekkundi,Doddanekundi,2.0,spelling,0.0
+T1-018,gold_mentions,kannada_english_mix,team_1,False,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.0
+T1-018,rule_mentions,kannada_english_mix,team_1,False,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.0
+T1-018,gold_mentions_osm_only,kannada_english_mix,team_1,False,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.327
+T1-019,gold_mentions,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನ,Yemaluru,2.0,kannada_stem,0.142
+T1-019,rule_mentions,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನ,Yemaluru,2.0,kannada_stem,0.142
+T1-019,gold_mentions_osm_only,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನ,Yemaluru,2.0,kannada_stem,0.142
+T1-020,gold_mentions,kannada_english_mix,team_1,True,Kasavanahalli,True,ಕಾಸವನಹಳ್ಳಿಯ,Kasavanahalli,2.0,kannada_stem,0.0
+T1-020,rule_mentions,kannada_english_mix,team_1,True,Kasavanahalli,True,ಕಾಸವನಹಳ್ಳಿಯ,Kasavanahalli,2.0,kannada_stem,0.0
+T1-020,gold_mentions_osm_only,kannada_english_mix,team_1,True,Kasavanahalli,True,ಕಾಸವನಹಳ್ಳಿಯ,Kasavanahalli,2.0,translit,0.0
+T1-021,gold_mentions,kannada_script,team_1,True,Gunjur,True,ಗುಂಜೂರಿನ,Gunjur,3.0,kannada_stem,0.0
+T1-021,rule_mentions,kannada_script,team_1,True,Gunjur,True,ಗುಂಜೂರಿನ,Gunjur,3.0,kannada_stem,0.0
+T1-021,gold_mentions_osm_only,kannada_script,team_1,True,Gunjur,True,ಗುಂಜೂರಿನ,Gunjur,3.0,kannada_stem,0.0
+T1-022,gold_mentions,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake,Varthur Lake,2.0,exact,0.0
+T1-022,rule_mentions,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake,Varthur Lake,2.0,exact,0.0
+T1-022,gold_mentions_osm_only,kannada_english_mix,team_1,False,Varthur lake,True,Varthur lake,Varthur Lake,2.0,exact,0.0
+T1-023,gold_mentions,kannada_english_mix,team_1,True,Munnekollal,True,Munnekollal,Munekolala,2.0,exact,0.0
+T1-023,rule_mentions,kannada_english_mix,team_1,True,Munnekollal,True,Munnekollal,Munekolala,2.0,exact,0.0
+T1-023,gold_mentions_osm_only,kannada_english_mix,team_1,True,Munnekollal,True,Munnekollal,Munekolala,2.0,fuzzy:0.90,0.0
+T1-024,gold_mentions,kannada_english_mix,team_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+T1-024,rule_mentions,kannada_english_mix,team_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+T1-024,gold_mentions_osm_only,kannada_english_mix,team_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+T1-025,gold_mentions,kannada_english_mix,team_1,False,,False,,,,,
+T1-025,rule_mentions,kannada_english_mix,team_1,False,,False,,,,,
+T1-025,gold_mentions_osm_only,kannada_english_mix,team_1,False,,False,,,,,
+T1-026,gold_mentions,kannada_english_mix,team_1,True,Panathur,True,Panathur | Panathur,Panathur,3.0,exact,0.0
+T1-026,rule_mentions,kannada_english_mix,team_1,True,Panathur,True,Panathur | Panathur,Panathur,3.0,exact,0.0
+T1-026,gold_mentions_osm_only,kannada_english_mix,team_1,True,Panathur,True,Panathur | Panathur,Panathur,3.0,exact,0.0
+T1-027,gold_mentions,kannada_english_mix,team_1,True,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+T1-027,rule_mentions,kannada_english_mix,team_1,True,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+T1-027,gold_mentions_osm_only,kannada_english_mix,team_1,True,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+T1-028,gold_mentions,kannada_english_mix,team_1,False,Old Airport Road,True,Old Airport Road,HAL Old Airport Road,1.0,exact,0.0
+T1-028,rule_mentions,kannada_english_mix,team_1,False,Old Airport Road,True,Old Airport Road,HAL Old Airport Road,1.0,exact,0.0
+T1-028,gold_mentions_osm_only,kannada_english_mix,team_1,False,Old Airport Road,True,Old Airport Road,HAL Old Airport Road,1.0,exact,0.0
+T1-029,gold_mentions,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-029,rule_mentions,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-029,gold_mentions_osm_only,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-030,gold_mentions,kannada_english_mix,team_1,False,,False,ಮಹದೇವಪುರ | ಬೆಳ್ಳಂದೂರು,Mahadevapura,3.0,exact+context,
+T1-030,rule_mentions,kannada_english_mix,team_1,False,,False,ಮಹದೇವಪುರ | ಬೆಳ್ಳಂದೂರು,Mahadevapura,3.0,exact+context,
+T1-030,gold_mentions_osm_only,kannada_english_mix,team_1,False,,False,ಮಹದೇವಪುರ | ಬೆಳ್ಳಂದೂರು,Mahadevapura,3.0,exact+context,
+T1-031,gold_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.0
+T1-031,rule_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.0
+T1-031,gold_mentions_osm_only,kannada_english_mix,team_1,True,Mahadevapura,True,ಮಹದೇವಪುರದಲ್ಲಿ,Mahadevapura,3.0,kannada_stem,0.327
+T1-032,gold_mentions,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-032,rule_mentions,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-032,gold_mentions_osm_only,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-033,gold_mentions,kannada_english_mix,team_1,True,Yemalur main road,True,Yemalur main road,Yemalur Main Road,1.0,exact,0.0
+T1-033,rule_mentions,kannada_english_mix,team_1,True,Yemalur main road,True,Yemalur main road,Yemalur Main Road,1.0,exact,0.0
+T1-033,gold_mentions_osm_only,kannada_english_mix,team_1,True,Yemalur main road,True,Yemalur main road,Yemalur Main Road,1.0,exact,0.0
+T1-034,gold_mentions,kannada_english_mix,team_1,False,Rainbow Drive layout,True,Rainbow Drive layout,Rainbow Drive Layout,1.0,exact,0.0
+T1-034,rule_mentions,kannada_english_mix,team_1,False,Rainbow Drive layout,True,Rainbow Drive layout,Rainbow Drive Layout,1.0,exact,0.0
+T1-034,gold_mentions_osm_only,kannada_english_mix,team_1,False,Rainbow Drive layout,True,Rainbow Drive layout,Rainbow Drive Layout,1.0,exact,0.0
+T1-035,gold_mentions,kannada_english_mix,team_1,True,ITPL,True,ITPL | Whitefield,ITPL,1.0,exact,0.0
+T1-035,rule_mentions,kannada_english_mix,team_1,True,ITPL,True,ITPL | Whitefield,ITPL,1.0,exact,0.0
+T1-035,gold_mentions_osm_only,kannada_english_mix,team_1,True,ITPL,True,ITPL | Whitefield,ITPL,1.0,exact,0.0
+T1-036,gold_mentions,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-036,rule_mentions,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-036,gold_mentions_osm_only,kannada_english_mix,team_1,True,Carmelaram,True,Carmelaram,Carmelaram,3.0,exact,0.0
+T1-037,gold_mentions,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-037,rule_mentions,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-037,gold_mentions_osm_only,kannada_english_mix,team_1,True,Hoodi,True,Hoodi,Hoodi,3.0,exact,0.0
+T1-038,gold_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+T1-038,rule_mentions,kannada_english_mix,team_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+T1-038,gold_mentions_osm_only,kannada_english_mix,team_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+T1-039,gold_mentions,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನಲ್ಲಿ,Yemaluru,2.0,kannada_stem,0.142
+T1-039,rule_mentions,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನಲ್ಲಿ,Yemaluru,2.0,kannada_stem,0.142
+T1-039,gold_mentions_osm_only,kannada_english_mix,team_1,True,Yemalur,True,ಯಮಲೂರಿನಲ್ಲಿ,Yemaluru,2.0,kannada_stem,0.142
+T1-040,gold_mentions,kannada_english_mix,team_1,True,Kundalahalli gate,True,Kundalahalli gate,Kundalahalli Gate,1.0,exact,0.0
+T1-040,rule_mentions,kannada_english_mix,team_1,True,Kundalahalli gate,True,Kundalahalli gate,Kundalahalli Gate,1.0,exact,0.0
+T1-040,gold_mentions_osm_only,kannada_english_mix,team_1,True,Kundalahalli gate,True,Kundalahalli gate,Kundalahalli Gate,1.0,exact,0.0
+F1-001,gold_mentions,kannada_latin,friend_1,False,,False,Bengaluru,Bengaluru East,1.0,fuzzy:0.82,
+F1-001,rule_mentions,kannada_latin,friend_1,False,,False,Bengaluru,Bengaluru East,1.0,fuzzy:0.82,
+F1-001,gold_mentions_osm_only,kannada_latin,friend_1,False,,False,Bengaluru,Bengaluru East,1.0,fuzzy:0.82,
+F1-002,gold_mentions,kannada_english_mix,friend_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+F1-002,rule_mentions,kannada_english_mix,friend_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+F1-002,gold_mentions_osm_only,kannada_english_mix,friend_1,True,Bellandur,True,Bellandur,Bellandur,3.0,exact,0.0
+F1-003,gold_mentions,kannada_english_mix,friend_1,False,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+F1-003,rule_mentions,kannada_english_mix,friend_1,False,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+F1-003,gold_mentions_osm_only,kannada_english_mix,friend_1,False,Panathur railway underpass,True,Panathur railway underpass,Panathur Main Road,1.0,exact,0.0
+F1-004,gold_mentions,kannada_english_mix,friend_1,False,Marathahalli,True,Marathahalli,Marathahalli,3.0,exact,0.0
+F1-004,rule_mentions,kannada_english_mix,friend_1,False,Marathahalli,True,Marathahalli,Marathahalli,3.0,exact,0.0
+F1-004,gold_mentions_osm_only,kannada_english_mix,friend_1,False,Marathahalli,True,Marathahalli,Marathahalli,3.0,exact,0.0
+F1-005,gold_mentions,kannada_english_mix,friend_1,True,Kariyammana Agrahara,True,Kariyammana Agrahara | Bellandur lake,Kariyammana Agrahara,2.0,exact,0.0
+F1-005,rule_mentions,kannada_english_mix,friend_1,True,Kariyammana Agrahara,True,Kariyammana Agrahara | Bellandur lake,Kariyammana Agrahara,2.0,exact,0.0
+F1-005,gold_mentions_osm_only,kannada_english_mix,friend_1,True,Kariyammana Agrahara,True,Kariyammana Agrahara | Bellandur lake,Kariyammana Agrahara,2.0,exact,0.0
+F1-006,gold_mentions,kannada_latin,friend_1,True,Varthur,True,Varthur,Varthur,3.0,exact,0.0
+F1-006,rule_mentions,kannada_latin,friend_1,True,Varthur,True,Varthur,Varthur,3.0,exact,0.0
+F1-006,gold_mentions_osm_only,kannada_latin,friend_1,True,Varthur,True,Varthur,Varthur,3.0,exact,0.0
+F1-007,gold_mentions,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+F1-007,rule_mentions,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+F1-007,gold_mentions_osm_only,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,spelling,0.049
+F1-008,gold_mentions,kannada_latin,friend_1,True,Mahadevapura,True,Old Airport Road | Mahadevapura,HAL Old Airport Road,1.0,exact+context,4.126
+F1-008,rule_mentions,kannada_latin,friend_1,True,Mahadevapura,True,Old Airport Road | Mahadevapura,HAL Old Airport Road,1.0,exact+context,4.126
+F1-008,gold_mentions_osm_only,kannada_latin,friend_1,True,Mahadevapura,True,Old Airport Road | Mahadevapura,HAL Old Airport Road,1.0,exact+context,4.126
+F1-009,gold_mentions,kannada_latin,friend_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+F1-009,rule_mentions,kannada_latin,friend_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+F1-009,gold_mentions_osm_only,kannada_latin,friend_1,True,Mahadevapura,True,Mahadevapura,Mahadevapura,3.0,exact,0.0
+F1-010,gold_mentions,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-010,rule_mentions,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-010,gold_mentions_osm_only,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-011,gold_mentions,kannada_latin,friend_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+F1-011,rule_mentions,kannada_latin,friend_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+F1-011,gold_mentions_osm_only,kannada_latin,friend_1,False,Varthur lake,True,Varthur lake | Whitefield,Varthur Lake,2.0,exact,0.0
+F1-012,gold_mentions,kannada_latin,friend_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+F1-012,rule_mentions,kannada_latin,friend_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+F1-012,gold_mentions_osm_only,kannada_latin,friend_1,True,Ecospace,True,Ecospace,Ecospace,1.0,exact,0.0
+F1-013,gold_mentions,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-013,rule_mentions,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-013,gold_mentions_osm_only,kannada_latin,friend_1,True,Yemalur,True,Yemalur,Yemalur,1.0,exact,0.0
+F1-014,gold_mentions,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0
+F1-014,rule_mentions,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0
+F1-014,gold_mentions_osm_only,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0
+F1-015,gold_mentions,kannada_latin,friend_1,True,Green Glen Layout,True,Green Glen Layout | Bellandur,Green Glen Layout,2.0,exact,0.0
+F1-015,rule_mentions,kannada_latin,friend_1,True,Green Glen Layout,True,Green Glen Layout | Bellandur,Green Glen Layout,2.0,exact,0.0
+F1-015,gold_mentions_osm_only,kannada_latin,friend_1,True,Green Glen Layout,True,Green Glen Layout | Bellandur,Green Glen Layout,2.0,exact,0.0
+F1-016,gold_mentions,kannada_latin,friend_1,True,Munnekollal,True,Hebbal | Munnekollal,Munekolala,2.0,exact+context,0.0
+F1-016,rule_mentions,kannada_latin,friend_1,True,Munnekollal,True,Hebbal | Munnekollal,Munekolala,2.0,exact+context,0.0
+F1-016,gold_mentions_osm_only,kannada_latin,friend_1,True,Munnekollal,True,Hebbal | Munnekollal,Munekolala,2.0,fuzzy:0.90+context,0.0
+F1-017,gold_mentions,kannada_latin,friend_1,True,Kasavanahalli,True,Kasavanahalli,Kasavanahalli,2.0,exact,0.0
+F1-017,rule_mentions,kannada_latin,friend_1,True,Kasavanahalli,True,Kasavanahalli,Kasavanahalli,2.0,exact,0.0
+F1-017,gold_mentions_osm_only,kannada_latin,friend_1,True,Kasavanahalli,True,Kasavanahalli,Kasavanahalli,2.0,exact,0.0
+F1-018,gold_mentions,kannada_latin,friend_1,True,Kundalahalli gate,True,Kundalahalli Gate,Kundalahalli Gate,1.0,exact,0.0
+F1-018,rule_mentions,kannada_latin,friend_1,True,Kundalahalli gate,True,Kundalahalli Gate,Kundalahalli Gate,1.0,exact,0.0
+F1-018,gold_mentions_osm_only,kannada_latin,friend_1,True,Kundalahalli gate,True,Kundalahalli Gate,Kundalahalli Gate,1.0,exact,0.0
+F1-019,gold_mentions,kannada_latin,friend_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+F1-019,rule_mentions,kannada_latin,friend_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+F1-019,gold_mentions_osm_only,kannada_latin,friend_1,True,Bellandur lake,True,Bellandur lake,Bellandur Lake,2.0,exact,0.0
+F1-020,gold_mentions,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+F1-020,rule_mentions,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,exact,0.0
+F1-020,gold_mentions_osm_only,kannada_latin,friend_1,True,Hope Farm junction,True,Hope Farm junction,Hope Farm,1.0,spelling,0.049
+F1-021,gold_mentions,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0
+F1-021,rule_mentions,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0
+F1-021,gold_mentions_osm_only,kannada_latin,friend_1,True,Varthur Kodi,True,Varthur Kodi,Varthur Kodi,2.0,exact,0.0

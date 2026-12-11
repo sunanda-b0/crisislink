@@ -1,0 +1,147 @@
+{
+  "gazetteer": {
+    "names": 10010,
+    "places": 6782,
+    "kannada_names": 2756
+  },
+  "messages_without_card_place": 4,
+  "truth_not_in_gazetteer": [],
+  "gold_mentions": {
+    "all": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "with_place_mention": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "actionable": {
+      "messages": 47,
+      "resolved": 47,
+      "within_500m": 0.957,
+      "within_1km": 0.957,
+      "median_error_km": 0.0
+    },
+    "by_script": {
+      "kannada_english_mix": {
+        "messages": 37,
+        "resolved": 37,
+        "within_500m": 0.973,
+        "within_1km": 0.973,
+        "median_error_km": 0.0
+      },
+      "kannada_latin": {
+        "messages": 16,
+        "resolved": 16,
+        "within_500m": 0.938,
+        "within_1km": 0.938,
+        "median_error_km": 0.0
+      },
+      "kannada_script": {
+        "messages": 4,
+        "resolved": 4,
+        "within_500m": 1.0,
+        "within_1km": 1.0,
+        "median_error_km": 0.0
+      }
+    }
+  },
+  "gold_mentions_osm_only": {
+    "all": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "with_place_mention": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "actionable": {
+      "messages": 47,
+      "resolved": 47,
+      "within_500m": 0.957,
+      "within_1km": 0.957,
+      "median_error_km": 0.0
+    },
+    "by_script": {
+      "kannada_english_mix": {
+        "messages": 37,
+        "resolved": 37,
+        "within_500m": 0.973,
+        "within_1km": 0.973,
+        "median_error_km": 0.0
+      },
+      "kannada_latin": {
+        "messages": 16,
+        "resolved": 16,
+        "within_500m": 0.938,
+        "within_1km": 0.938,
+        "median_error_km": 0.0
+      },
+      "kannada_script": {
+        "messages": 4,
+        "resolved": 4,
+        "within_500m": 1.0,
+        "within_1km": 1.0,
+        "median_error_km": 0.071
+      }
+    }
+  },
+  "rule_mentions": {
+    "all": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "with_place_mention": {
+      "messages": 57,
+      "resolved": 57,
+      "within_500m": 0.965,
+      "within_1km": 0.965,
+      "median_error_km": 0.0
+    },
+    "actionable": {
+      "messages": 47,
+      "resolved": 47,
+      "within_500m": 0.957,
+      "within_1km": 0.957,
+      "median_error_km": 0.0
+    },
+    "by_script": {
+      "kannada_english_mix": {
+        "messages": 37,
+        "resolved": 37,
+        "within_500m": 0.973,
+        "within_1km": 0.973,
+        "median_error_km": 0.0
+      },
+      "kannada_latin": {
+        "messages": 16,
+        "resolved": 16,
+        "within_500m": 0.938,
+        "within_1km": 0.938,
+        "median_error_km": 0.0
+      },
+      "kannada_script": {
+        "messages": 4,
+        "resolved": 4,
+        "within_500m": 1.0,
+        "within_1km": 1.0,
+        "median_error_km": 0.0
+      }
+    }
+  }
+}

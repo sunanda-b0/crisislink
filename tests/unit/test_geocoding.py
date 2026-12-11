@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from crisislink.geocoding.gazetteer import build_gazetteer
+from crisislink.geocoding.geocoder import Geocoder, kannada_stem, km, spelling_key
+from crisislink.preprocessing.translit import strip_case_ending, transliterate
+
+
+def test_transliterate_and_case_endings() -> None:
+    assert transliterate("ಪನತ್ತೂರು") == "panattuuru"
+    assert transliterate("ಬೆಂಗಳೂರು") == "bengaluuru"
+    assert strip_case_ending("ಕಾಸವನಹಳ್ಳಿಯ") == "ಕಾಸವನಹಳ್ಳಿ"
+    assert strip_case_ending("ಗುಂಜೂರಿನ") == "ಗುಂಜೂರು"
+    assert strip_case_ending("ಮಹದೇವಪುರದಲ್ಲಿ") == "ಮಹದೇವಪುರ"
+    assert strip_case_ending("ಬೆಳ್ಳಂದೂರಲ್ಲಿ") == "ಬೆಳ್ಳಂದೂರು"
+    assert strip_case_ending("ಹೂಡಿ") == "ಹೂಡಿ"
+
+
+def test_spelling_key_merges_variants() -> None:
+    assert spelling_key("Bellanduru") == spelling_key("Bellandur")
+    assert spelling_key("Hope Farm junction") == spelling_key("Hope Farm")
+    assert spelling_key("Hoodi") == spelling_key(transliterate("ಹೂಡಿ"))
+    assert spelling_key("Varthur kere") == spelling_key("Varthur Lake")
+    assert kannada_stem("ಬೆಳ್ಳಂದೂರು") == "ಬೆಳ್ಳಂದೂರ"
+
+
+def test_km() -> None:
+    assert km(12.9, 77.6, 12.9, 77.6) == 0
+    assert km(12.9, 77.6, 13.0, 77.6) == pytest.approx(11.1, abs=0.1)
+
+
+def osm(tmp_path: Path) -> Path:
+    def node(i, lat, lon, **tags):
+        return {"type": "node", "id": i, "lat": lat, "lon": lon, "tags": tags}
+
+    els = [
+        node(1, 12.93, 77.68, place="suburb", name="Bellanduru", **{"name:kn": "ಬೆಳ್ಳಂದೂರು"}),
+        node(2, 12.936, 77.661, natural="water", name="Bellandur Lake",
+             **{"name:kn": "ಬೆಳ್ಳಂದೂರು ಕೆರೆ"}),
+        node(3, 12.91, 77.68, highway="bus_stop", name="Bellanduru Gate"),
+        node(4, 12.95, 77.70, place="suburb", name="Panathur"),
+        node(5, 13.04, 77.59, place="suburb", name="Hebbal"),
+        node(6, 13.035, 77.597, highway="bus_stop", name="Hebbal"),
+        node(7, 12.92, 77.67, place="quarter", name="Kariyammana Agrahara"),
+    ]  # fmt: skip
+    p = tmp_path / "osm.json"
+    p.write_text(json.dumps({"elements": els}), encoding="utf-8")
+    return p
+
+
+def test_geocoder_matching_rules(tmp_path: Path) -> None:
+    gz = build_gazetteer([osm(tmp_path)])
+    assert set(gz["script"]) == {"latin", "kannada"}
+    geo = Geocoder(gz)
+    assert geo.resolve("Bellandur").name == "Bellanduru"  # spelling key
+    assert geo.resolve("ಬೆಳ್ಳಂದೂರಲ್ಲಿ").name == "Bellanduru"  # stem, not the lake
+    assert geo.resolve("Bellandur lake").kind == "lake"  # kind word
+    assert geo.resolve("Bellandur gate").kind == "bus_stop"
+    m = geo.resolve("ಪನತ್ತೂರು")  # no Kannada name in OSM: transliteration
+    assert m.name == "Panathur" and m.method == "translit"
+    assert geo.resolve("Hebbal").kind == "suburb"  # bare name = the area, not the bus stop
+    assert geo.resolve("Chennai") is None
+    # message level: most specific place; the lake is locality-level, so the quarter wins
+    best = geo.geocode(["Kariyammana Agrahara", "Bellandur lake"])
+    assert best.name == "Kariyammana Agrahara"
+
+
+def test_aliases_attach_by_osm_name(tmp_path: Path) -> None:
+    al = tmp_path / "aliases.csv"
+    pd.DataFrame(
+        [
+            {"place": "Bellandur", "kind": "locality", "alias": "Bellandoor", "script": "latin",
+             "osm_name": "Bellanduru"},
+            {"place": "Bengaluru", "kind": "city", "alias": "Bangalore", "script": "latin",
+             "osm_name": ""},
+        ]
+    ).to_csv(al, index=False)  # fmt: skip
+    gz = build_gazetteer([osm(tmp_path)], al)
+    row = gz[gz["name"] == "Bellandoor"]
+    assert len(row) == 1 and row["canonical"].iloc[0] == "Bellanduru"
+    assert gz[gz["name"] == "Bangalore"].empty

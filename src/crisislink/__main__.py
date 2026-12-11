@@ -240,6 +240,18 @@ def _cmd_entities_from_check() -> int:
     return 0
 
 
+def _cmd_fetch_gazetteer(force: bool) -> int:
+    from crisislink.geocoding.gazetteer import fetch_osm
+
+    out = get_config().path("data") / "raw" / "osm" / "east_bengaluru.json"
+    if out.exists() and not force:
+        print(f"{out} exists (use --force to download again)")
+        return 0
+    fetch_osm(out)
+    print(f"wrote {out} (OpenStreetMap data, ODbL)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -262,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("single-check", help="compare the one-person check with card labels")
     sub.add_parser("premark-entities", help="rule entity marks for the gold messages")
     sub.add_parser("entities-from-check", help="apply the entity check -> entities.csv")
+    gaz = sub.add_parser("fetch-gazetteer", help="download OSM place names (Overpass)")
+    gaz.add_argument("--force", action="store_true", help="download even if present")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -289,6 +303,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_premark_entities()
     if args.command == "entities-from-check":
         return _cmd_entities_from_check()
+    if args.command == "fetch-gazetteer":
+        return _cmd_fetch_gazetteer(args.force)
     return _cmd_check_models()
 
 

@@ -12,7 +12,7 @@ The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur).
 Everything runs locally on a laptop CPU using open models (Hugging Face), OpenStreetMap
 and OR-Tools. No paid APIs are used.
 
-> **Status:** Phases 1–2 done: public datasets, real multilingual test set, 61 real Kannada messages with checked labels and entity marks (`data/gold/README.md`), cleaning, rule entity extraction and TF-IDF baselines. See [docs/CHANGELOG.md](docs/CHANGELOG.md) for results
+> **Status:** Phases 1–2 done: public datasets, real multilingual test set, 61 real Kannada messages with checked labels and entity marks (`data/gold/README.md`), cleaning, rule entity extraction, TF-IDF baselines, OpenStreetMap geocoding and deduplication (Phase 4). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for results
 > and design decisions.
 
 ## Windows setup (fresh machine)
