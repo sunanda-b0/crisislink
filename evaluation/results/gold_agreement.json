@@ -1,0 +1,55 @@
+{
+  "method": "one blind checker vs scenario-card labels (D30)",
+  "checker": "team_1",
+  "checker_wrote": 40,
+  "messages": 61,
+  "checked": 61,
+  "raw_agreement_actionable": 0.967,
+  "raw_agreement_category": 0.934,
+  "kappa_actionable": 0.907,
+  "kappa_category": 0.92,
+  "confirmed": 55,
+  "disputed": 6,
+  "by_writer": {
+    "friend_1": {
+      "checked": 21,
+      "agree_both": 0.952
+    },
+    "team_1": {
+      "checked": 40,
+      "agree_both": 0.875
+    }
+  },
+  "disputes": [
+    {
+      "message_id": "T1-003",
+      "card": "yes/food_water",
+      "checker": "no/food_water"
+    },
+    {
+      "message_id": "T1-018",
+      "card": "no/infrastructure_damage",
+      "checker": "yes/infrastructure_damage"
+    },
+    {
+      "message_id": "T1-030",
+      "card": "no/other",
+      "checker": "no/infrastructure_damage"
+    },
+    {
+      "message_id": "T1-033",
+      "card": "yes/rescue",
+      "checker": "yes/medical"
+    },
+    {
+      "message_id": "T1-038",
+      "card": "yes/missing_person",
+      "checker": "yes/rescue"
+    },
+    {
+      "message_id": "F1-009",
+      "card": "yes/missing_person",
+      "checker": "yes/rescue"
+    }
+  ]
+}

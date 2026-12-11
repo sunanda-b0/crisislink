@@ -11,6 +11,9 @@ Flow::
     (checkers fill the last three columns, export as UTF-8 CSV to data/gold/check/returned/)
     check-agreement                      -> data/gold/gold_labels.csv
                                             evaluation/results/gold_agreement.json
+
+With only one checker available (D30), ``single-check`` compares that person's blind answers
+(``data/gold/check/single_check.csv``) with the card labels instead.
 """
 
 from __future__ import annotations
@@ -220,6 +223,93 @@ def write_agreement(out: pd.DataFrame, report: dict[str, Any], gold_dir: Path, r
     results.mkdir(parents=True, exist_ok=True)
     (results / "gold_agreement.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return labels_path
+
+
+def read_single_check(path: Path, categories: list[str]) -> pd.DataFrame:
+    """Answers from the one-person chat check (D30): ``message_id, checker_id, actionable,
+    category``."""
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
+    need = ["message_id", "checker_id", "actionable", "category"]
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        raise GoldError(f"{path.name}: missing columns {missing}")
+    if not df["message_id"].is_unique:
+        raise GoldError(f"{path.name}: a message was answered twice")
+    if df["checker_id"].nunique() != 1:
+        raise GoldError(
+            f"{path.name}: expected one checker, got {sorted(df['checker_id'].unique())}"
+        )
+    bad_act = ~df["actionable"].isin(["True", "False"])
+    bad_cat = ~df["category"].isin(categories)
+    if bad_act.any() or bad_cat.any():
+        raise GoldError(
+            f"{path.name}: invalid answers for {list(df.loc[bad_act | bad_cat, 'message_id'])}"
+        )
+    df["actionable"] = df["actionable"] == "True"
+    return df[need]
+
+
+def single_check(msgs: pd.DataFrame, answers: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Compare one blind checker with the card labels (D30).
+
+    The card is treated as the second rater. Where the checker and the card agree on both
+    fields the label is ``confirmed``; otherwise it is ``disputed``. A disputed row keeps the
+    card label (one person's reading does not override the card), and the checker's answer
+    is kept beside it so results can be reported on confirmed rows only.
+    """
+    checker = str(answers["checker_id"].iloc[0])
+    both = msgs.merge(answers.drop(columns="checker_id"), on="message_id", how="left")
+    done = both["actionable"].notna()
+    card_act = both["card_actionable"].str.lower() == "true"
+    d = both[done]
+    chk_act = d["actionable"].astype(bool)
+    act_agree = chk_act == card_act[done]
+    cat_agree = d["category"] == d["card_category"]
+    agreed = act_agree & cat_agree
+
+    out = both[["message_id", "writer_id", "card_id", "role", "text"]].copy()
+    out["actionable"] = card_act.astype("boolean")
+    out["category"] = both["card_category"].astype("string")
+    out["label_status"] = "card_unverified"
+    out.loc[d.index[agreed], "label_status"] = "confirmed"
+    out.loc[d.index[~agreed], "label_status"] = "disputed"
+    out[f"checker_{checker}"] = both["actionable"].map({True: YES, False: NO}).fillna("") + (
+        "/" + both["category"].fillna("")
+    ).where(done, "")
+
+    writers = both.loc[done, "writer_id"]
+    by_writer = {
+        w: {
+            "checked": int((writers == w).sum()),
+            "agree_both": round(float(agreed[writers == w].mean()), 3),
+        }
+        for w in sorted(writers.unique())
+    }
+    disputed = d[~agreed]
+    report = {
+        "method": "one blind checker vs scenario-card labels (D30)",
+        "checker": checker,
+        "checker_wrote": int((msgs["writer_id"] == checker).sum()),
+        "messages": len(msgs),
+        "checked": int(done.sum()),
+        "raw_agreement_actionable": round(float(act_agree.mean()), 3),
+        "raw_agreement_category": round(float(cat_agree.mean()), 3),
+        "kappa_actionable": round(cohen_kappa(chk_act, card_act[done]), 3),
+        "kappa_category": round(cohen_kappa(d["category"], d["card_category"]), 3),
+        "confirmed": int(agreed.sum()),
+        "disputed": int((~agreed).sum()),
+        "by_writer": by_writer,
+        "disputes": [
+            {
+                "message_id": r.message_id,
+                "card": f"{'yes' if str(r.card_actionable).lower() == 'true' else 'no'}"
+                f"/{r.card_category}",
+                "checker": f"{'yes' if r.actionable else 'no'}/{r.category}",
+            }
+            for r in disputed.itertuples()
+        ],
+    }
+    return out, report
 
 
 def card_labels(msgs: pd.DataFrame) -> pd.DataFrame:

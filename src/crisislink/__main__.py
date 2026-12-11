@@ -11,6 +11,7 @@ Commands:
     make-check-sheets     blind label-check sheets for two checkers
     check-agreement       merge returned check sheets: final labels and Cohen's kappa
     gold-labels-from-cards  gold labels from the scenario cards, marked unverified (D29)
+    single-check    one blind checker vs the card labels (D30)
 """
 
 from __future__ import annotations
@@ -172,6 +173,28 @@ def _cmd_gold_labels_from_cards() -> int:
     return 0
 
 
+def _cmd_single_check() -> int:
+    import json
+
+    from crisislink.data.check import load_gold_messages, read_single_check, single_check
+    from crisislink.data.gold import load_cards
+
+    cfg = get_config()
+    cats = cfg.label_mapping.categories
+    cards = load_cards(_gold_dir() / "scenario_cards.csv", cats)
+    msgs = load_gold_messages(_gold_dir(), cards)
+    answers = read_single_check(_gold_dir() / "check" / "single_check.csv", cats)
+    out, report = single_check(msgs, answers)
+    path = _gold_dir() / "gold_labels.csv"
+    out.to_csv(path, index=False, encoding="utf-8")
+    results = cfg.path("results")
+    results.mkdir(parents=True, exist_ok=True)
+    (results / "gold_agreement.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    print(f"wrote {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -191,6 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     checks.add_argument("--seed", type=int, default=None, help="default: seed in config")
     sub.add_parser("check-agreement", help="final gold labels and Cohen's kappa")
     sub.add_parser("gold-labels-from-cards", help="gold labels from cards, marked unverified")
+    sub.add_parser("single-check", help="compare the one-person check with card labels")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -212,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_check_agreement()
     if args.command == "gold-labels-from-cards":
         return _cmd_gold_labels_from_cards()
+    if args.command == "single-check":
+        return _cmd_single_check()
     return _cmd_check_models()
 
 

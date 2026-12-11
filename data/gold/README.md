@@ -58,8 +58,32 @@ Labels come from the scenario cards (`card_id`, `role`); they still need the two
 
 ## Labels (`gold_labels.csv`)
 
-Labels come from the scenario card each message was written for (`label_status =
-card_unverified`, CHANGELOG D29). They have **not** been checked by independent people.
-If two checkers become available, hand out `check/C1.csv` and `check/C2.csv` with
-`check/CHECKER_INSTRUCTIONS.md`, put the returned sheets in `check/returned/` and run
-`python -m crisislink check-agreement`; that replaces these labels and reports Cohen's kappa.
+Each label is the label of the scenario card the message was written for. One person then
+checked the card labels blind (CHANGELOG D30).
+
+- **Checker:** team_1. They read each message in chat, in the order of `check/C1.csv`, without
+  seeing the card labels, and answered "asking for help? yes/no" and the main need. Answers
+  are in `check/single_check.csv`; `python -m crisislink single-check` compares them with the cards.
+- **Not independent:** the checker wrote 40 of the 61 messages, and there is only one checker.
+  The numbers below measure how well the messages carry their card's label for one reader.
+  They are not inter-annotator agreement and must not be reported as such.
+- **Result:** 55 `confirmed` (checker and card agree on both fields) and 6 `disputed`.
+  - Actionable: 96.7% agreement, kappa 0.91.
+  - Category: 93.4% agreement, kappa 0.92.
+  - By writer: friend_1 20/21 confirmed, team_1 35/40.
+- **Disputed rows keep the card label.** The checker's answer is kept in the `checker_team_1`
+  column. Gold-set results are reported on all 61 rows and on the 55 confirmed rows.
+
+| message | card | checker |
+|---|---|---|
+| T1-003 | yes / food_water | no / food_water |
+| T1-018 | no / infrastructure_damage | yes / infrastructure_damage |
+| T1-030 | no / other | no / infrastructure_damage |
+| T1-033 | yes / rescue | yes / medical |
+| T1-038 | yes / missing_person | yes / rescue |
+| F1-009 | yes / missing_person | yes / rescue |
+
+If two independent checkers become available later, hand out `check/C1.csv` and
+`check/C2.csv` with `check/CHECKER_INSTRUCTIONS.md`, put the returned sheets in
+`check/returned/` and run `python -m crisislink check-agreement`. That replaces these labels
+and reports Cohen's kappa between the two checkers.

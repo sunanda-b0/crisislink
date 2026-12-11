@@ -172,3 +172,68 @@ def test_card_labels_are_marked_unverified(tmp_path: Path) -> None:
     assert (out["label_status"] == "card_unverified").all()
     assert bool(out.loc["T1-001", "actionable"]) and out.loc["T1-001", "category"] == "rescue"
     assert not bool(out.loc["T1-003", "actionable"])
+
+
+def write_single(path: Path, rows: list[tuple[str, str, str]], checker: str = "team_1") -> None:
+    pd.DataFrame(
+        [
+            {"message_id": m, "checker_id": checker, "actionable": a, "category": c}
+            for m, a, c in rows
+        ]
+    ).to_csv(path, index=False, encoding="utf-8")
+
+
+def test_single_check_confirms_and_disputes(tmp_path: Path) -> None:
+    from crisislink.data.check import read_single_check, single_check
+
+    write_team(tmp_path)
+    m = load_gold_messages(tmp_path, cards())
+    p = tmp_path / "single.csv"
+    write_single(
+        p,
+        [
+            ("T1-001", "True", "rescue"),
+            ("T1-002", "True", "shelter"),
+            ("T1-003", "False", "other"),
+        ],
+    )
+    out, report = single_check(m, read_single_check(p, CATS))
+    final = out.set_index("message_id")
+    assert final["label_status"].to_dict() == {
+        "T1-001": "confirmed",
+        "T1-002": "disputed",
+        "T1-003": "confirmed",
+        "F1-001": "card_unverified",
+    }
+    # a disputed row keeps the card label; the checker's answer sits beside it
+    assert final.loc["T1-002", "category"] == "food_water"
+    assert final.loc["T1-002", "checker_team_1"] == "yes/shelter"
+    assert final.loc["F1-001", "checker_team_1"] == ""
+    assert report["checked"] == 3 and report["confirmed"] == 2
+    assert report["checker_wrote"] == 3
+    assert report["raw_agreement_actionable"] == 1.0
+    assert report["disputes"] == [
+        {"message_id": "T1-002", "card": "yes/food_water", "checker": "yes/shelter"}
+    ]
+
+
+def test_read_single_check_rejects_bad_files(tmp_path: Path) -> None:
+    from crisislink.data.check import read_single_check
+
+    p = tmp_path / "single.csv"
+    write_single(p, [("T1-001", "True", "rescue"), ("T1-001", "False", "other")])
+    with pytest.raises(GoldError, match="twice"):
+        read_single_check(p, CATS)
+    write_single(p, [("T1-001", "maybe", "rescue")])
+    with pytest.raises(GoldError, match="invalid"):
+        read_single_check(p, CATS)
+    pd.DataFrame(
+        {
+            "message_id": ["a", "b"],
+            "checker_id": ["x", "y"],
+            "actionable": ["True", "True"],
+            "category": ["rescue", "rescue"],
+        }
+    ).to_csv(p, index=False)
+    with pytest.raises(GoldError, match="one checker"):
+        read_single_check(p, CATS)

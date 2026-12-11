@@ -257,3 +257,21 @@ The dev split adds 708 Creole, 122 French SMS and 301 Spanish, 64 Italian, 59 Po
 
 ### Test results
 `python -m pytest -m "not network"`: 111 passed.
+
+## Phase 1b, part 5 — One-person blind check of the gold labels (2026-12-12)
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D30 | One person (team_1) checked all 61 gold messages blind, in chat, in `check/C1.csv` order, without seeing card labels. `single-check` treats the card as the second rater: rows where checker and card agree on both fields are `confirmed` (55); the rest are `disputed` (6) and keep the card label, with the checker's answer stored beside it. Gold results are reported on all 61 rows and on the 55 confirmed rows. Replaces the `card_unverified` status of D29 for the checked rows. | No independent checkers are available. A blind second reading still catches messages that do not carry their card's label. One reader's answer does not override the card, so disputed rows are flagged instead of relabelled. |
+
+### Results
+- Actionable: 96.7% agreement, kappa 0.907. Category: 93.4% agreement, kappa 0.920.
+- By writer: friend_1 20/21 confirmed, team_1 35/40.
+- Disputed: T1-003, T1-018, T1-030, T1-033, T1-038, F1-009 (listed in `data/gold/README.md` and `evaluation/results/gold_agreement.json`).
+
+### Limits (must appear wherever these numbers are reported)
+- The checker wrote 40 of the 61 messages, and there is only one checker. These are checker-vs-card numbers, not inter-annotator agreement.
+
+### Test results
+`python -m pytest -m "not network"`: 113 passed.
