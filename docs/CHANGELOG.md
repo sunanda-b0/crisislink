@@ -196,3 +196,49 @@ medical 7,104; shelter 3,712; missing_person 354; infrastructure_damage 7,078.
 - Real multilingual test set: Disaster Response `original` text and CrisisLexT26 non-English tweets; search for further public sets (for example Hindi/Hinglish or Nepali disaster tweets).
 - Label Studio configuration for entity spans (D11).
 - Synthetic training data (training only, D24).
+
+## Phase 1b, part 3 — Real multilingual test set and the blind label check (2026-12-12)
+
+### Built
+- `crisislink.preprocessing.langid`: language ID. Kannada / Devanagari script rule first, then fastText `lid.176.ftz` (downloaded to `models/fasttext/`, SHA-256 pinned in the model registry; `ModelSpec` gains `sha256` and `path`).
+- `prepare-multilingual` (`crisislink.data.multilingual`): writes `data/processed/languages.parquet` (language of every public row) and `multilingual.parquet` (3,075 real non-English dev/test messages with their labels), plus a report.
+- `make-check-sheets` / `check-agreement` (`crisislink.data.check`): blind label-check sheets for two checkers, Cohen's kappa, final labels in `data/gold/gold_labels.csv`. Sheets for C1 and C2 are in `data/gold/check/` with `CHECKER_INSTRUCTIONS.md`.
+- `dataset_stats` also writes `dataset_languages.csv` and `multilingual_test.csv`.
+
+### Real non-English test messages (test split)
+| Language | Source | Messages | "Asking for help" labels |
+|---|---|---|---|
+| Haitian Creole | Haiti 2010 SMS originals (Disaster Response) | 741 | 352 yes / 389 no; every row has a need type |
+| French | Haiti SMS originals 124, tweets 27 | 151 | SMS: 25 yes / 99 no |
+| Italian | Sardinia 2013 flood tweets | 652 | 287 no / 365 unknown |
+| Tagalog | Manila and Philippines flood tweets | 134 | 73 no / 61 unknown |
+| Spanish and 6 others | tweets | 33 | no / unknown only |
+
+The dev split adds 708 Creole, 122 French SMS and 301 Spanish, 64 Italian, 59 Portuguese tweets (among others).
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D26 | Label check is **blind**: checkers see only the message text, never the card labels or each other's answers. A label is final only when both checkers agree; disagreements are listed, not settled by the card. | Showing the card label would anchor the checkers and inflate agreement. |
+| D27 | Language ID: script rule, then fastText lid.176 (probability ≥ 0.5, ≥ 3 words, else `und`). For the Haiti SMS originals a Creole/French function-word rule runs first; the fastText fallback is accepted only for English, French or Spanish at ≥ 0.8. | fastText scatters the unaccented, misspelled Creole SMS over ~30 languages. Spot check of 40 random test originals: all 33 rule decisions correct (31 Creole, 2 French); the 3 Creole messages the rule left open were mislabelled by the detectors (Tagalog, Norwegian, Vietnamese), hence the strict fallback. |
+| D28 | The multilingual set takes only dev and test rows. For the "train on English only" experiment, training rows are filtered with `languages.parquet`, and model selection uses English dev only. | CrisisLexT26 **training** events contain 4,294 non-English tweets (Spanish 2,276, Italian 601, Portuguese, French, Tagalog), so Italian and Tagalog are unseen only when training is English-only. |
+
+### Findings
+- The Creole SMS are the only real non-English messages with request labels and need types; they are the main cross-lingual test for both tasks.
+- CrisisLexT26 never marks a tweet as a request (D14), so the Italian and Tagalog tweets test task A only on non-requests, and task B only for `infrastructure_damage` / `other`.
+- Accented letters were lost in the Disaster Response originals ("systme", "t accueillie"); the text is used as it is.
+- HumAID and Disaster Response `text` are English (≥ 96% detected `en`, the rest mostly too short to tell).
+
+### Deviations
+| # | Deviation | Reason / effect |
+|---|---|---|
+| P1-10 | `fasttext-wheel==0.9.2` added; its `predict()` is bypassed. | The wheel calls `np.array(copy=False)`, which NumPy 2 rejects; `LangID` calls the low-level predictor. `langdetect` was tried first and dropped (no Haitian Creole). |
+| P1-11 | Romanised Kannada is not identified yet (fastText has no Latin-script Kannada class). | D4's char n-gram classifier for it is Phase 2 work. |
+
+### Still to do in Phase 1b
+- **People needed:** two checkers fill `data/gold/check/C1.csv` and `C2.csv` (ideally not the writers), then `check-agreement`.
+- Label Studio configuration for entity spans (D11).
+- Synthetic training data (training only, D24).
+
+### Test results
+`python -m pytest -m "not network"`: 110 passed.

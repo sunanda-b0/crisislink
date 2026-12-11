@@ -73,6 +73,8 @@ models:
     id: fasttext/lid.176.ftz
     source: url
     url: https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
+    sha256: 8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83
+    path: fasttext/lid.176.ftz
     role: Language ID for Latin-script text
     runtime: cpu
     licence: cc-by-sa-3.0

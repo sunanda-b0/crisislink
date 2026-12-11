@@ -12,7 +12,7 @@ The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur).
 Everything runs locally on a laptop CPU using open models (Hugging Face), OpenStreetMap
 and OR-Tools. No paid APIs are used.
 
-> **Status:** Phase 1a (public datasets) done; Phase 1b in progress (61 real Kannada messages from two writers collected; multilingual real-data test set next, see `data/gold/README.md`). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for progress
+> **Status:** Phase 1a (public datasets) done; Phase 1b in progress (real multilingual test set built; 61 real Kannada messages waiting for the two-person label check, see `data/gold/README.md`). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for progress
 > and design decisions.
 
 ## Windows setup (fresh machine)
@@ -89,7 +89,20 @@ reproducible. Model weights are downloaded later, in the phase that needs them.
 ```powershell
 python -m crisislink fetch-data      # download HumAID, CrisisLexT26, Disaster Response Messages (~15 MB)
 python -m crisislink prepare-data    # build data/processed/public.parquet
+python -m crisislink prepare-multilingual  # language of every row + real non-English test set
 python evaluation/run_all.py --only dataset_stats
+```
+
+The real non-English test set (`data/processed/multilingual.parquet`) holds the
+original-language Haiti SMS (mostly Haitian Creole, some French) and the non-English
+CrisisLexT26 tweets (mostly Italian and Tagalog) from the dev and test splits, with
+their labels. Human-written Kannada messages are in `data/gold/`; their labels are
+checked blind by two people:
+
+```powershell
+python -m crisislink make-check-sheets --checkers C1 C2   # data/gold/check/C1.csv, C2.csv
+# checkers return their sheets to data/gold/check/returned/
+python -m crisislink check-agreement                     # gold_labels.csv + Cohen's kappa
 ```
 
 Every download is checked against the SHA-256 pinned in `configs/default.yaml`. Raw tweets are

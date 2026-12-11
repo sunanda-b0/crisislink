@@ -7,6 +7,9 @@ Commands:
     prepare-data   build data/processed/public.parquet from the raw datasets
     make-writer-packs  split the gold-set scenario cards into one sheet per writer
     collect-gold   merge returned writer sheets into data/gold/gold_messages.csv
+    prepare-multilingual  language of every public row + real non-English test messages
+    make-check-sheets     blind label-check sheets for two checkers
+    check-agreement       merge returned check sheets: final labels and Cohen's kappa
 """
 
 from __future__ import annotations
@@ -103,6 +106,57 @@ def _cmd_collect_gold() -> int:
     return 0
 
 
+def _cmd_prepare_multilingual() -> int:
+    import json
+
+    from crisislink.data.multilingual import prepare_multilingual
+
+    path = prepare_multilingual(get_config())
+    report = json.loads((path.parent / "multilingual_report.json").read_text(encoding="utf-8"))
+    print(json.dumps(report["by_source_split_lang"], indent=2))
+    print(f"wrote {path} ({report['rows']} rows)")
+    return 0
+
+
+def _cmd_make_check_sheets(checkers: list[str], seed: int | None) -> int:
+    from crisislink.data.check import load_gold_messages, make_check_sheets
+    from crisislink.data.gold import load_cards
+
+    cfg = get_config()
+    cards = load_cards(_gold_dir() / "scenario_cards.csv", cfg.label_mapping.categories)
+    msgs = load_gold_messages(_gold_dir(), cards)
+    paths = make_check_sheets(
+        msgs, checkers, _gold_dir() / "check", cfg.app.seed if seed is None else seed
+    )
+    print(f"wrote {len(paths)} check sheets ({len(msgs)} messages each) to {_gold_dir() / 'check'}")
+    return 0
+
+
+def _cmd_check_agreement() -> int:
+    import json
+
+    from crisislink.data.check import (
+        agreement,
+        load_gold_messages,
+        read_returned_checks,
+        write_agreement,
+    )
+    from crisislink.data.gold import load_cards
+
+    cfg = get_config()
+    cats = cfg.label_mapping.categories
+    cards = load_cards(_gold_dir() / "scenario_cards.csv", cats)
+    msgs = load_gold_messages(_gold_dir(), cards)
+    sheets, problems = read_returned_checks(_gold_dir() / "check" / "returned", cats)
+    for p in problems:
+        print(f"  ! {p}")
+    out, report = agreement(msgs, sheets)
+    path = write_agreement(out, report, _gold_dir(), cfg.path("results"))
+    print(json.dumps(report, indent=2))
+    print(f"wrote {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -116,6 +170,11 @@ def main(argv: list[str] | None = None) -> int:
     packs.add_argument("--writers", nargs="+", required=True, help="writer ids, e.g. W1 W2 W3")
     packs.add_argument("--seed", type=int, default=None, help="default: seed in config")
     sub.add_parser("collect-gold", help="merge returned sheets into gold_messages.csv")
+    sub.add_parser("prepare-multilingual", help="languages + real non-English test set")
+    checks = sub.add_parser("make-check-sheets", help="blind label-check sheets")
+    checks.add_argument("--checkers", nargs="+", required=True, help="checker ids, e.g. C1 C2")
+    checks.add_argument("--seed", type=int, default=None, help="default: seed in config")
+    sub.add_parser("check-agreement", help="final gold labels and Cohen's kappa")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -129,6 +188,12 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_make_writer_packs(args.writers, args.seed)
     if args.command == "collect-gold":
         return _cmd_collect_gold()
+    if args.command == "prepare-multilingual":
+        return _cmd_prepare_multilingual()
+    if args.command == "make-check-sheets":
+        return _cmd_make_check_sheets(args.checkers, args.seed)
+    if args.command == "check-agreement":
+        return _cmd_check_agreement()
     return _cmd_check_models()
 
 

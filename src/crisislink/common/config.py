@@ -87,6 +87,9 @@ class ModelSpec(_Strict):
     gated: bool = False
     optional: bool = False
     revision: str | None = None
+    # url models only: pinned checksum and file location under models/
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    path: str | None = None
 
     @model_validator(mode="after")
     def _url_needed(self) -> ModelSpec:
