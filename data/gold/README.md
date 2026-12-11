@@ -55,3 +55,11 @@ Labels come from the scenario cards (`card_id`, `role`); they still need the two
 - Left out: friend_1's helpline message (C083-A). It carried a "sample/fictitious number" note and markdown bold, so it reads as tool-written.
 - Edited: one phone number in F1-020 that looked real was replaced with `90000 00000`. No other text was changed.
 - Known limits: team_1 is on the project team; team_1 messages are long and complete (median 32 words); only two writers.
+
+## Labels (`gold_labels.csv`)
+
+Labels come from the scenario card each message was written for (`label_status =
+card_unverified`, CHANGELOG D29). They have **not** been checked by independent people.
+If two checkers become available, hand out `check/C1.csv` and `check/C2.csv` with
+`check/CHECKER_INSTRUCTIONS.md`, put the returned sheets in `check/returned/` and run
+`python -m crisislink check-agreement`; that replaces these labels and reports Cohen's kappa.

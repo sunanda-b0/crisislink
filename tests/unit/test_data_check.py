@@ -162,3 +162,13 @@ def test_agreement_end_to_end(tmp_path: Path) -> None:
 def test_agreement_needs_two_sheets() -> None:
     with pytest.raises(GoldError, match="exactly two"):
         agreement(pd.DataFrame(), {"C1": pd.DataFrame()})
+
+
+def test_card_labels_are_marked_unverified(tmp_path: Path) -> None:
+    from crisislink.data.check import card_labels
+
+    write_team(tmp_path)
+    out = card_labels(load_gold_messages(tmp_path, cards())).set_index("message_id")
+    assert (out["label_status"] == "card_unverified").all()
+    assert bool(out.loc["T1-001", "actionable"]) and out.loc["T1-001", "category"] == "rescue"
+    assert not bool(out.loc["T1-003", "actionable"])

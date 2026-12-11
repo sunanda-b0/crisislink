@@ -220,3 +220,15 @@ def write_agreement(out: pd.DataFrame, report: dict[str, Any], gold_dir: Path, r
     results.mkdir(parents=True, exist_ok=True)
     (results / "gold_agreement.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return labels_path
+
+
+def card_labels(msgs: pd.DataFrame) -> pd.DataFrame:
+    """Gold labels taken from the scenario cards, marked as not checked by people (D29).
+
+    Same columns as the ``agreement`` output, so a later blind check can replace them.
+    """
+    out = msgs[["message_id", "writer_id", "card_id", "role", "text"]].copy()
+    out["actionable"] = (msgs["card_actionable"].str.lower() == "true").astype("boolean")
+    out["category"] = msgs["card_category"].astype("string")
+    out["label_status"] = "card_unverified"
+    return out

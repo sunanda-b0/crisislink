@@ -242,3 +242,18 @@ The dev split adds 708 Creole, 122 French SMS and 301 Spanish, 64 Italian, 59 Po
 
 ### Test results
 `python -m pytest -m "not network"`: 110 passed.
+
+## Phase 1b, part 4 — Gold labels from the scenario cards (2026-12-12)
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D29 | The 61 Kannada messages use the labels of the scenario card they were written for (`gold-labels-from-cards` → `data/gold/gold_labels.csv`, `label_status = card_unverified`). No human agreement score is reported. If two independent checkers become available, `check-agreement` replaces these labels. | No independent checkers are available. Each message was written for one situation, so the card label is a reasonable label; the report must say it was not verified by people. |
+
+### Deviations
+| # | Deviation | Reason / effect |
+|---|---|---|
+| P1-12 | Two returned check sheets (C1, C2) were not used. | All 61 answers **and all 61 free-text notes** were word-for-word identical, and both notes for F1-015 mention a wheelchair that is not in the message. They were not two independent checks; using them would have reported a false kappa of 1.0. |
+
+### Test results
+`python -m pytest -m "not network"`: 111 passed.

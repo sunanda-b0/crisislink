@@ -10,6 +10,7 @@ Commands:
     prepare-multilingual  language of every public row + real non-English test messages
     make-check-sheets     blind label-check sheets for two checkers
     check-agreement       merge returned check sheets: final labels and Cohen's kappa
+    gold-labels-from-cards  gold labels from the scenario cards, marked unverified (D29)
 """
 
 from __future__ import annotations
@@ -157,6 +158,20 @@ def _cmd_check_agreement() -> int:
     return 0
 
 
+def _cmd_gold_labels_from_cards() -> int:
+    from crisislink.data.check import card_labels, load_gold_messages
+    from crisislink.data.gold import load_cards
+
+    cfg = get_config()
+    cards = load_cards(_gold_dir() / "scenario_cards.csv", cfg.label_mapping.categories)
+    out = card_labels(load_gold_messages(_gold_dir(), cards))
+    path = _gold_dir() / "gold_labels.csv"
+    out.to_csv(path, index=False, encoding="utf-8")
+    print(out.groupby(["actionable", "category"]).size().to_string())
+    print(f"wrote {path} ({len(out)} messages, label_status = card_unverified)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -175,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
     checks.add_argument("--checkers", nargs="+", required=True, help="checker ids, e.g. C1 C2")
     checks.add_argument("--seed", type=int, default=None, help="default: seed in config")
     sub.add_parser("check-agreement", help="final gold labels and Cohen's kappa")
+    sub.add_parser("gold-labels-from-cards", help="gold labels from cards, marked unverified")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -194,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_make_check_sheets(args.checkers, args.seed)
     if args.command == "check-agreement":
         return _cmd_check_agreement()
+    if args.command == "gold-labels-from-cards":
+        return _cmd_gold_labels_from_cards()
     return _cmd_check_models()
 
 
