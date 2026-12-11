@@ -1,0 +1,6 @@
+# Mapping from source dataset labels to CrisisLink categories.
+# Filled in Phase 1. Lossy mappings are marked `lossy: true` and logged in docs/CHANGELOG.md.
+# CrisisLink categories: rescue, medical, food_water, shelter, infrastructure_damage,
+#                        missing_person, other
+categories: [rescue, medical, food_water, shelter, infrastructure_damage, missing_person, other]
+sources: {}

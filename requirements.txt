@@ -1,0 +1,6 @@
+# Runtime dependencies (CPU laptop). Pinned for reproducibility.
+# Grows phase by phase; each addition is noted in docs/CHANGELOG.md.
+pydantic==2.14.4
+pydantic-settings==2.16.4
+PyYAML==6.0.4
+python-dotenv==1.2.4

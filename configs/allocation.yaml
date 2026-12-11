@@ -1,0 +1,24 @@
+# Rescue allocation (Phase 6): capacitated VRP with time windows, returning to depot/shelter.
+# Road vehicles use the road graph with flooded segments removed; boats start at
+# staging points on the flood edge and travel only on flooded segments / inside flood zones.
+reoptimize_interval_minutes: 10      # rolling-horizon period
+solver_time_limit_seconds: 20
+drop_penalty_scale: 1000             # penalty for leaving an incident unserved, scaled by priority
+default_service_minutes: 10          # time spent at an incident
+
+vehicle_types:
+  boat:
+    graph: water
+    capacity: 8
+    speed_kmph: 8
+  ambulance:
+    graph: road
+    capacity: 2
+    speed_kmph: 25
+  ndrf_team:
+    graph: road
+    capacity: 10
+    speed_kmph: 20
+
+# Depots, shelters and boat staging points are geographic data and live in
+# data/flood_zones/*.geojson (added in Phase 6).

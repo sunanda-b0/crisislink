@@ -1,0 +1,145 @@
+{
+  "generated_utc": "2026-12-11T10:33:12Z",
+  "models": {
+    "muril": {
+      "key": "muril",
+      "id": "google/muril-base-cased",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "afd9f36c7923d54e97903922ff1b260d091d202f",
+      "size_mb": 909.3,
+      "gated": false,
+      "error": null
+    },
+    "xlmr": {
+      "key": "xlmr",
+      "id": "FacebookAI/xlm-roberta-base",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+      "size_mb": 1063.9,
+      "gated": false,
+      "error": null
+    },
+    "indicbertv2": {
+      "key": "indicbertv2",
+      "id": "ai4bharat/IndicBERTv2-MLM-only",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "8598f13fe52443bc3fc054fcd665944560145b5c",
+      "size_mb": 1063.9,
+      "gated": false,
+      "error": null
+    },
+    "indicner": {
+      "key": "indicner",
+      "id": "ai4bharat/IndicNER",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "b56cb5e9bdf37cb0d653e658b3d4dbe563bebf34",
+      "size_mb": 636.3,
+      "gated": "auto",
+      "error": null
+    },
+    "minilm": {
+      "key": "minilm",
+      "id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "size_mb": 448.8,
+      "gated": false,
+      "error": null
+    },
+    "labse": {
+      "key": "labse",
+      "id": "sentence-transformers/LaBSE",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "836121a0533e5664b21c7aacc5d22951f2b8b25b",
+      "size_mb": 1798.7,
+      "gated": false,
+      "error": null
+    },
+    "fasttext_lid176": {
+      "key": "fasttext_lid176",
+      "id": "fasttext/lid.176.ftz",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "\"340156704bb8c8e50c4abf35a7ec2569\"",
+      "size_mb": 0.89,
+      "gated": null,
+      "error": null
+    },
+    "whisper_kn": {
+      "key": "whisper_kn",
+      "id": "vasista22/whisper-kannada-small",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "6f8e7b770513d941e4713b20adde26af32b2970b",
+      "size_mb": 922.3,
+      "gated": false,
+      "error": null
+    },
+    "whisper_hi": {
+      "key": "whisper_hi",
+      "id": "vasista22/whisper-hindi-small",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "fb4a24afc20c42906deed31c3689e4be31da41fe",
+      "size_mb": 922.3,
+      "gated": false,
+      "error": null
+    },
+    "faster_whisper_small": {
+      "key": "faster_whisper_small",
+      "id": "Systran/faster-whisper-small",
+      "runtime": "cpu",
+      "ok": true,
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "size_mb": 461.1,
+      "gated": false,
+      "error": null
+    },
+    "indictrans2_en_indic_1b": {
+      "key": "indictrans2_en_indic_1b",
+      "id": "ai4bharat/indictrans2-en-indic-1B",
+      "runtime": "colab",
+      "ok": true,
+      "revision": "89cd0007fd7b9e0693a2fd4404d187e07dac79fd",
+      "size_mb": 4255.5,
+      "gated": "auto",
+      "error": null
+    },
+    "indictrans2_en_indic_200m": {
+      "key": "indictrans2_en_indic_200m",
+      "id": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "runtime": "colab",
+      "ok": true,
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "size_mb": 1047.5,
+      "gated": "auto",
+      "error": null
+    },
+    "indictrans2_indic_en_200m": {
+      "key": "indictrans2_indic_en_200m",
+      "id": "ai4bharat/indictrans2-indic-en-dist-200M",
+      "runtime": "colab",
+      "ok": true,
+      "revision": "d66a2122ad6d28184f3dc3797b652bd80ae3f65f",
+      "size_mb": 871.0,
+      "gated": "auto",
+      "error": null
+    },
+    "indicxlit": {
+      "key": "indicxlit",
+      "id": "ai4bharat/IndicXlit",
+      "runtime": "colab",
+      "ok": true,
+      "revision": "e7049fe725b11c0a187d42edeb2f56aa1ffee5fd",
+      "size_mb": 261.3,
+      "gated": false,
+      "error": null
+    }
+  }
+}

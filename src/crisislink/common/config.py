@@ -1,0 +1,313 @@
+"""Configuration loading for CrisisLink.
+
+Two sources, kept deliberately separate:
+
+* YAML files in ``configs/`` hold experiment settings (models, weights, scenarios).
+  They are committed so every result can be reproduced from the repo.
+  ``configs/local.yaml`` (gitignored) may override ``default.yaml`` per machine.
+* Environment variables / ``.env`` hold secrets and machine-specific values
+  (tokens, database URL). They are never committed.
+
+Usage::
+
+    from crisislink.common.config import get_config
+    cfg = get_config()
+    cfg.app.seed, cfg.priority.weights.urgency, cfg.env.database_url
+"""
+
+from __future__ import annotations
+
+import math
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# --------------------------------------------------------------------------- paths
+
+
+def find_project_root(start: Path | None = None) -> Path:
+    """Return the project root (the folder holding ``pyproject.toml`` and ``configs/``).
+
+    Order: ``CRISISLINK_ROOT`` env var, then the current directory and its parents,
+    then the location of this file and its parents.
+    """
+    env_root = os.environ.get("CRISISLINK_ROOT")
+    if env_root:
+        return Path(env_root).resolve()
+    candidates = [start or Path.cwd(), Path(__file__)]
+    for base in candidates:
+        base = base.resolve()
+        for folder in [base, *base.parents]:
+            if (folder / "pyproject.toml").is_file() and (folder / "configs").is_dir():
+                return folder
+    raise FileNotFoundError(
+        "Could not find the CrisisLink project root. Run from inside the repo "
+        "or set CRISISLINK_ROOT."
+    )
+
+
+# --------------------------------------------------------------------------- schema
+
+
+class _Strict(BaseModel):
+    """Base model that rejects unknown keys, so typos in YAML fail loudly."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class PathsConfig(_Strict):
+    data_dir: str = "data"
+    models_dir: str = "models"
+    logs_dir: str = "logs"
+    results_dir: str = "evaluation/results"
+
+
+class LoggingConfig(_Strict):
+    level: str = "INFO"
+    file: str = "crisislink.log"
+    mask_pii: bool = True
+    max_bytes: int = 5_000_000
+    backup_count: int = 3
+
+
+class ModelSpec(_Strict):
+    """One entry of the model registry."""
+
+    id: str
+    role: str
+    runtime: Literal["cpu", "colab"]
+    licence: str
+    source: Literal["huggingface", "url"] = "huggingface"
+    url: str | None = None
+    gated: bool = False
+    optional: bool = False
+    revision: str | None = None
+
+    @model_validator(mode="after")
+    def _url_needed(self) -> ModelSpec:
+        if self.source == "url" and not self.url:
+            raise ValueError(f"model {self.id}: source 'url' requires a url")
+        return self
+
+
+class NLPConfig(_Strict):
+    encoder: str
+    ner_baseline: str
+
+
+class ASRConfig(_Strict):
+    kn: str
+    hi: str
+    default: str
+
+
+class PreprocessingConfig(_Strict):
+    langid_model: str
+    asr: ASRConfig
+
+
+class DedupConfig(_Strict):
+    embedding_model: str
+
+
+class GeocodingConfig(_Strict):
+    embedding_model: str
+
+
+class AppConfig(_Strict):
+    """Contents of ``configs/default.yaml``."""
+
+    project_name: str
+    seed: int
+    paths: PathsConfig = Field(default_factory=PathsConfig)
+    logging: LoggingConfig = Field(default_factory=LoggingConfig)
+    nlp: NLPConfig
+    preprocessing: PreprocessingConfig
+    dedup: DedupConfig
+    geocoding: GeocodingConfig
+    models: dict[str, ModelSpec]
+
+    @model_validator(mode="after")
+    def _model_keys_exist(self) -> AppConfig:
+        refs = {
+            "nlp.encoder": self.nlp.encoder,
+            "nlp.ner_baseline": self.nlp.ner_baseline,
+            "preprocessing.langid_model": self.preprocessing.langid_model,
+            "preprocessing.asr.kn": self.preprocessing.asr.kn,
+            "preprocessing.asr.hi": self.preprocessing.asr.hi,
+            "preprocessing.asr.default": self.preprocessing.asr.default,
+            "dedup.embedding_model": self.dedup.embedding_model,
+            "geocoding.embedding_model": self.geocoding.embedding_model,
+        }
+        missing = {k: v for k, v in refs.items() if v not in self.models}
+        if missing:
+            raise ValueError(f"config refers to unknown model keys: {missing}")
+        return self
+
+    def model(self, key: str) -> ModelSpec:
+        """Return the registry entry for ``key`` (e.g. ``cfg.app.model(cfg.app.nlp.encoder)``)."""
+        return self.models[key]
+
+
+class PriorityWeights(_Strict):
+    urgency: float
+    vulnerability: float
+    people: float
+    confirmations: float
+    waiting: float
+
+
+class PriorityNormalisation(_Strict):
+    max_people: int = Field(gt=0)
+    max_confirmations: int = Field(gt=0)
+    max_waiting_minutes: float = Field(gt=0)
+
+
+class PriorityConfig(_Strict):
+    weights: PriorityWeights
+    normalisation: PriorityNormalisation
+
+    @model_validator(mode="after")
+    def _weights_valid(self) -> PriorityConfig:
+        values = self.weights.model_dump().values()
+        if any(w < 0 for w in values):
+            raise ValueError("priority weights must be non-negative")
+        if not math.isclose(sum(values), 1.0, abs_tol=1e-6):
+            raise ValueError(f"priority weights must sum to 1.0, got {sum(values):.4f}")
+        return self
+
+
+class VehicleType(_Strict):
+    graph: Literal["road", "water"]
+    capacity: int = Field(gt=0)
+    speed_kmph: float = Field(gt=0)
+
+
+class AllocationConfig(_Strict):
+    reoptimize_interval_minutes: float = Field(gt=0)
+    solver_time_limit_seconds: float = Field(gt=0)
+    drop_penalty_scale: float = Field(ge=0)
+    default_service_minutes: float = Field(ge=0)
+    vehicle_types: dict[str, VehicleType]
+
+
+class ScenarioConfig(_Strict):
+    n_messages: int = Field(gt=0)
+    duration_minutes: float = Field(gt=0)
+    teams: dict[str, int]
+    flood_zones: list[str]
+    seed: int
+    n_incidents: int | None = None
+
+
+class SimulationConfig(_Strict):
+    scenarios: dict[str, ScenarioConfig]
+
+
+class EnvSettings(BaseSettings):
+    """Secrets and machine-specific values from environment variables / ``.env``."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_file_encoding="utf-8")
+
+    hf_token: str | None = None
+    telegram_bot_token: str | None = None
+    database_url: str = "sqlite:///data/crisislink.db"
+    redis_url: str | None = None
+    crisislink_log_level: str | None = None
+
+
+class Config(BaseModel):
+    """Everything CrisisLink needs, loaded once."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    root: Path
+    app: AppConfig
+    priority: PriorityConfig
+    allocation: AllocationConfig
+    simulation: SimulationConfig
+    label_mapping: dict[str, Any]
+    env: EnvSettings
+
+    def path(self, name: Literal["data", "models", "logs", "results"]) -> Path:
+        """Absolute path of a configured folder, e.g. ``cfg.path("data")``."""
+        rel = getattr(self.app.paths, f"{name}_dir")
+        return (self.root / rel).resolve()
+
+    def validate_scenarios(self) -> None:
+        """Check that scenario team types exist in ``allocation.vehicle_types``."""
+        known = set(self.allocation.vehicle_types)
+        for name, sc in self.simulation.scenarios.items():
+            unknown = set(sc.teams) - known
+            if unknown:
+                raise ValueError(f"scenario {name!r} uses unknown vehicle types {unknown}")
+
+
+# --------------------------------------------------------------------------- loading
+
+
+def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Recursively merge ``override`` into a copy of ``base`` (override wins)."""
+    out = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+def _read_yaml(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"missing config file: {path}")
+    with path.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a YAML mapping")
+    return data
+
+
+def load_config(root: Path | None = None) -> Config:
+    """Load and validate all configuration files.
+
+    Args:
+        root: project root; discovered automatically when ``None``.
+
+    Raises:
+        FileNotFoundError: a required YAML file is missing.
+        pydantic.ValidationError / ValueError: a value is invalid.
+    """
+    root = (root or find_project_root()).resolve()
+    cfg_dir = root / "configs"
+
+    app_raw = _read_yaml(cfg_dir / "default.yaml")
+    local = cfg_dir / "local.yaml"
+    if local.is_file():
+        app_raw = deep_merge(app_raw, _read_yaml(local))
+
+    env = EnvSettings(_env_file=root / ".env")  # type: ignore[call-arg]
+    if env.crisislink_log_level:
+        app_raw.setdefault("logging", {})["level"] = env.crisislink_log_level
+
+    cfg = Config(
+        root=root,
+        app=AppConfig.model_validate(app_raw),
+        priority=PriorityConfig.model_validate(_read_yaml(cfg_dir / "priority.yaml")),
+        allocation=AllocationConfig.model_validate(_read_yaml(cfg_dir / "allocation.yaml")),
+        simulation=SimulationConfig.model_validate(_read_yaml(cfg_dir / "simulation.yaml")),
+        label_mapping=_read_yaml(cfg_dir / "label_mapping.yaml"),
+        env=env,
+    )
+    cfg.validate_scenarios()
+    return cfg
+
+
+@lru_cache(maxsize=1)
+def get_config() -> Config:
+    """Cached :func:`load_config` for application code. Tests should call ``load_config``."""
+    return load_config()

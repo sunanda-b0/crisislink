@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Secrets and machine-specific config
+.env
+configs/local.yaml
+
+# Data: bulk downloads and generated files are not committed.
+# Committed: data/gold/, data/flood_zones/, data/gazetteer/aliases.csv,
+#            data/synthetic/templates/, data/synthetic/spotcheck/
+data/raw/*
+data/interim/*
+data/processed/*
+data/synthetic/*
+!data/synthetic/templates/
+!data/synthetic/spotcheck/
+data/gazetteer/*
+!data/gazetteer/aliases.csv
+!data/**/.gitkeep
+*.db
+*.sqlite
+
+# Model weights (manifest.json with pinned revisions IS committed)
+models/*
+!models/.gitkeep
+!models/manifest.json
+
+# Logs
+logs/
+*.log
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

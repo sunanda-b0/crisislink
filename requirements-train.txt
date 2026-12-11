@@ -1,0 +1,2 @@
+# Training-only dependencies for Colab/Kaggle GPU notebooks (filled in Phase 3).
+# Not needed on the laptop.

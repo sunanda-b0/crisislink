@@ -1,0 +1,16 @@
+# Simulation scenarios used by the replay simulator and Phase 9 ablations.
+# Run a scenario by name, e.g. `python -m crisislink.simulator --scenario bengaluru_small` (Phase 7).
+scenarios:
+  bengaluru_small:
+    n_messages: 200
+    duration_minutes: 120
+    teams: {boat: 3, ambulance: 3, ndrf_team: 2}
+    flood_zones: [bellandur, mahadevapura, varthur]
+    seed: 42
+  bengaluru_acceptance:          # Phase 6 acceptance: 100 incidents / 8 teams
+    n_messages: 400
+    n_incidents: 100
+    duration_minutes: 180
+    teams: {boat: 3, ambulance: 3, ndrf_team: 2}
+    flood_zones: [bellandur, mahadevapura, varthur]
+    seed: 7

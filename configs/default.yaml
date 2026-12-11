@@ -1,0 +1,117 @@
+# CrisisLink main configuration.
+# All paths are relative to the project root. Machine-specific overrides go in
+# configs/local.yaml (gitignored); secrets go in .env.
+
+project_name: crisislink
+seed: 42
+
+paths:
+  data_dir: data
+  models_dir: models
+  logs_dir: logs
+  results_dir: evaluation/results
+
+logging:
+  level: INFO
+  file: crisislink.log
+  mask_pii: true          # mask phone numbers / emails / known names in every log line
+  max_bytes: 5000000
+  backup_count: 3
+
+# Which model (key in `models` below) each component uses.
+nlp:
+  encoder: muril
+  ner_baseline: indicner
+preprocessing:
+  langid_model: fasttext_lid176
+  asr:
+    kn: whisper_kn
+    hi: whisper_hi
+    default: faster_whisper_small
+dedup:
+  embedding_model: minilm   # minilm (default) | labse  -> compared in Phase 9
+geocoding:
+  embedding_model: minilm
+
+# Model registry. `runtime: cpu` = downloaded on the laptop; `colab` = only used in
+# Colab/Kaggle notebooks. Exact revisions are pinned in models/manifest.json by
+# `python -m crisislink check-models`.
+models:
+  muril:
+    id: google/muril-base-cased
+    role: Main encoder (multi-task classifier + NER)
+    runtime: cpu
+    licence: apache-2.0
+  xlmr:
+    id: FacebookAI/xlm-roberta-base
+    role: Encoder comparison
+    runtime: cpu
+    licence: mit
+  indicbertv2:
+    id: ai4bharat/IndicBERTv2-MLM-only
+    role: Encoder comparison (optional)
+    runtime: cpu
+    licence: mit
+    optional: true
+  indicner:
+    id: ai4bharat/IndicNER
+    role: NER baseline
+    runtime: cpu
+    licence: mit
+    gated: true
+  minilm:
+    id: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    role: Dedup + geocoding embeddings (default)
+    runtime: cpu
+    licence: apache-2.0
+  labse:
+    id: sentence-transformers/LaBSE
+    role: Dedup embeddings (option)
+    runtime: cpu
+    licence: apache-2.0
+  fasttext_lid176:
+    id: fasttext/lid.176.ftz
+    source: url
+    url: https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
+    role: Language ID for Latin-script text
+    runtime: cpu
+    licence: cc-by-sa-3.0
+  whisper_kn:
+    id: vasista22/whisper-kannada-small
+    role: ASR Kannada
+    runtime: cpu
+    licence: apache-2.0
+  whisper_hi:
+    id: vasista22/whisper-hindi-small
+    role: ASR Hindi
+    runtime: cpu
+    licence: apache-2.0
+  faster_whisper_small:
+    id: Systran/faster-whisper-small
+    role: ASR English / fallback
+    runtime: cpu
+    licence: mit
+  indictrans2_en_indic_1b:
+    id: ai4bharat/indictrans2-en-indic-1B
+    role: Synthetic data translation (GPU)
+    runtime: colab
+    licence: mit
+    gated: true
+  indictrans2_en_indic_200m:
+    id: ai4bharat/indictrans2-en-indic-dist-200M
+    role: Synthetic data translation (fallback)
+    runtime: colab
+    licence: mit
+    gated: true
+  indictrans2_indic_en_200m:
+    id: ai4bharat/indictrans2-indic-en-dist-200M
+    role: Back-translation augmentation (optional)
+    runtime: colab
+    licence: mit
+    gated: true
+    optional: true
+  indicxlit:
+    id: ai4bharat/IndicXlit
+    role: Transliteration for data generation
+    runtime: colab
+    licence: mit

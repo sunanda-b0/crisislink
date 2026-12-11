@@ -1,0 +1,16 @@
+# Incident priority score (Phase 5):
+#   priority = w_urgency*U + w_vulnerability*V + w_people*log(P+1)/log(max_people+1)
+#            + w_confirmations*min(C, max_confirmations)/max_confirmations
+#            + w_waiting*min(T, max_waiting_minutes)/max_waiting_minutes
+# Every term is normalised to [0, 1] so the weights are directly comparable.
+# Initial values are design choices, not tuned results; sensitivity is analysed in Phase 9.
+weights:
+  urgency: 0.35
+  vulnerability: 0.20
+  people: 0.20
+  confirmations: 0.10
+  waiting: 0.15
+normalisation:
+  max_people: 50
+  max_confirmations: 5
+  max_waiting_minutes: 180
