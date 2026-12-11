@@ -12,6 +12,8 @@ Commands:
     check-agreement       merge returned check sheets: final labels and Cohen's kappa
     gold-labels-from-cards  gold labels from the scenario cards, marked unverified (D29)
     single-check    one blind checker vs the card labels (D30)
+    premark-entities      rule marks for the gold messages, to be checked (D32)
+    entities-from-check   apply the entity check -> data/gold/entities.csv (D32)
 """
 
 from __future__ import annotations
@@ -195,6 +197,49 @@ def _cmd_single_check() -> int:
     return 0
 
 
+def _gold_messages():
+    import pandas as pd
+
+    return pd.read_csv(_gold_dir() / "team_messages.csv", dtype=str, keep_default_na=False)
+
+
+def _cmd_premark_entities() -> int:
+    from crisislink.data.entities import premark
+
+    cfg = get_config()
+    marks = premark(_gold_messages(), cfg.path("data") / "gazetteer" / "aliases.csv")
+    path = _gold_dir() / "entities_premarked.csv"
+    marks.to_csv(path, index=False, encoding="utf-8")
+    print(marks["type"].value_counts().to_string())
+    print(f"wrote {path} ({len(marks)} marks)")
+    return 0
+
+
+def _cmd_entities_from_check() -> int:
+    import json
+
+    import pandas as pd
+
+    from crisislink.data.entities import apply_check, read_entity_check
+
+    cfg = get_config()
+    marks = pd.read_csv(
+        _gold_dir() / "entities_premarked.csv", dtype={"text": str}, keep_default_na=False
+    )
+    check = read_entity_check(_gold_dir() / "check" / "entity_check.csv")
+    out, report = apply_check(_gold_messages(), marks, check)
+    path = _gold_dir() / "entities.csv"
+    out.to_csv(path, index=False, encoding="utf-8")
+    results = cfg.path("results")
+    results.mkdir(parents=True, exist_ok=True)
+    (results / "gold_entities.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    print(f"wrote {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="crisislink")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -215,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check-agreement", help="final gold labels and Cohen's kappa")
     sub.add_parser("gold-labels-from-cards", help="gold labels from cards, marked unverified")
     sub.add_parser("single-check", help="compare the one-person check with card labels")
+    sub.add_parser("premark-entities", help="rule entity marks for the gold messages")
+    sub.add_parser("entities-from-check", help="apply the entity check -> entities.csv")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -238,6 +285,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_gold_labels_from_cards()
     if args.command == "single-check":
         return _cmd_single_check()
+    if args.command == "premark-entities":
+        return _cmd_premark_entities()
+    if args.command == "entities-from-check":
+        return _cmd_entities_from_check()
     return _cmd_check_models()
 
 

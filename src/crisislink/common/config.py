@@ -115,11 +115,68 @@ class PreprocessingConfig(_Strict):
 
 
 class DedupConfig(_Strict):
+    """Spatio-temporal text dedup (spec Layer 5). Two reports join when text cosine >=
+    text_threshold AND distance <= distance_km AND arrival gap <= window_minutes."""
+
     embedding_model: str
+    compare_models: list[str] = Field(default_factory=list)  # ablation encoders
+    text_threshold: float = Field(default=0.5, ge=-1, le=1)
+    distance_km: float = Field(default=0.3, gt=0)
+    window_minutes: float = Field(default=180.0, gt=0)
+    grid_text: list[float] = Field(default_factory=lambda: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8])
+    grid_km: list[float] = Field(default_factory=lambda: [0.3, 0.5, 1.0])
+    grid_minutes: list[float] = Field(default_factory=lambda: [60.0, 120.0, 240.0, 1440.0])
+    cv_folds: int = Field(default=4, ge=2)
 
 
 class GeocodingConfig(_Strict):
     embedding_model: str
+
+
+class BaselineRun(_Strict):
+    """One TF-IDF baseline training setting (Phase 2)."""
+
+    train_langs: Literal["all", "en"] = "all"  # "en": English training rows only
+    weak_category: bool = False  # fill missing categories from weak_category (D15)
+    romanised_key: bool = False  # apply clean.romanised_key before the vectorisers
+
+
+class BaselinesConfig(_Strict):
+    """TF-IDF + linear model baselines (spec Phase 2.1)."""
+
+    word_ngrams: tuple[int, int] = (1, 2)
+    char_ngrams: tuple[int, int] = (2, 5)
+    max_word_features: int = Field(default=200_000, gt=0)
+    max_char_features: int = Field(default=300_000, gt=0)
+    lr_c: list[float] = Field(min_length=1)
+    svm_c: list[float] = Field(min_length=1)
+    runs: dict[str, BaselineRun] = Field(min_length=1)
+    main_run: str
+
+    @model_validator(mode="after")
+    def _main_run_exists(self) -> BaselinesConfig:
+        if self.main_run not in self.runs:
+            raise ValueError(f"main_run {self.main_run!r} is not one of {sorted(self.runs)}")
+        return self
+
+
+class EncoderHeadsConfig(_Strict):
+    """Frozen multilingual encoders + linear heads (Phase 3, D33)."""
+
+    encoders: list[str] = Field(min_length=1)  # keys in `models`
+    max_length: int = Field(default=64, gt=8)
+    batch_size: int = Field(default=64, gt=0)
+    lr_c: list[float] = Field(min_length=1)
+    runs: dict[str, BaselineRun] = Field(min_length=1)  # romanised_key is ignored here
+    main_run: str
+    fewshot_folds: int = Field(default=5, ge=2)  # Kannada few-shot: card-grouped folds
+    fewshot_weight: float = Field(default=20.0, gt=0)  # sample weight of a gold row
+
+    @model_validator(mode="after")
+    def _main_run_exists(self) -> EncoderHeadsConfig:
+        if self.main_run not in self.runs:
+            raise ValueError(f"main_run {self.main_run!r} is not one of {sorted(self.runs)}")
+        return self
 
 
 class DatasetFile(_Strict):
@@ -154,6 +211,8 @@ class AppConfig(_Strict):
     preprocessing: PreprocessingConfig
     dedup: DedupConfig
     geocoding: GeocodingConfig
+    baselines: BaselinesConfig | None = None
+    encoder_heads: EncoderHeadsConfig | None = None
     models: dict[str, ModelSpec]
     datasets: dict[str, DatasetSpec] = Field(default_factory=dict)
 
@@ -305,7 +364,23 @@ class ScenarioConfig(_Strict):
     n_incidents: int | None = None
 
 
+class EngineConfig(_Strict):
+    """Replay simulator settings (Phase 7)."""
+
+    tail_minutes: float = Field(default=240, ge=0)  # keep serving after the last message
+    tick_minutes: float = Field(default=1, gt=0)
+    critical_target_minutes: float = Field(default=60, gt=0)
+    actionable_threshold: float = Field(default=0.5, ge=0, le=1)
+    serve_radius_km: float = Field(default=1.0, gt=0)  # a team at the wrong place helps no one
+    solver_seconds: float = Field(default=2.0, gt=0)  # per re-plan inside the simulator
+    urgency_encoder: str = "minilm"
+    urgency_run: str = "all"
+    depots: dict[str, list[str]] = Field(default_factory=dict)  # road teams: place names
+    boat_staging: int = Field(default=3, ge=1)  # boats start at the edge of the largest zones
+
+
 class SimulationConfig(_Strict):
+    engine: EngineConfig = Field(default_factory=EngineConfig)
     scenarios: dict[str, ScenarioConfig]
 
 

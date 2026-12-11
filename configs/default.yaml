@@ -29,9 +29,47 @@ preprocessing:
     hi: whisper_hi
     default: faster_whisper_small
 dedup:
-  embedding_model: minilm   # minilm (default) | labse  -> compared in Phase 9
+  embedding_model: minilm   # beat LaBSE and char TF-IDF on the gold pairs (D36)
+  compare_models: [labse]
+  # Chosen by card-grouped CV on the gold set (every fold picked these; D36).
+  text_threshold: 0.4
+  distance_km: 0.3
+  window_minutes: 60
+  grid_text: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+  grid_km: [0.3, 0.5, 1.0, 2.0]
+  grid_minutes: [60, 120, 240, 1440]
+  cv_folds: 4               # card-grouped folds: thresholds chosen on 3, scored on the 4th
 geocoding:
   embedding_model: minilm
+
+# Phase 2: TF-IDF + linear-model baselines (spec Phase 2.1). C is chosen on the dev split.
+baselines:
+  word_ngrams: [1, 2]
+  char_ngrams: [2, 5]      # char_wb n-grams: robust to spelling variants and code-mixing
+  max_word_features: 200000
+  max_char_features: 300000
+  lr_c: [0.5, 2.0, 8.0]
+  svm_c: [0.05, 0.2, 0.5, 1.0]
+  main_run: all
+  runs:
+    all: {train_langs: all}                       # every training row
+    en_only: {train_langs: en}                    # English rows only (cross-lingual ablation)
+    weak_category: {train_langs: all, weak_category: true}   # D15 weak labels for category
+    romanised_key: {train_langs: all, romanised_key: true}   # spelling key (P2-1 ablation)
+
+# Phase 3: frozen multilingual encoders + logistic-regression heads (no GPU, D33).
+encoder_heads:
+  encoders: [minilm, labse, muril, xlmr]
+  max_length: 64
+  batch_size: 64
+  lr_c: [0.1, 1.0, 10.0]
+  main_run: all
+  runs:
+    all: {train_langs: all}
+    en_only: {train_langs: en}                    # spec ablation 3: English-only training
+    weak_category: {train_langs: all, weak_category: true}
+  fewshot_folds: 5        # "add a small amount of Kannada data": card-grouped CV on the gold set
+  fewshot_weight: 20.0
 
 # Model registry. `runtime: cpu` = downloaded on the laptop; `colab` = only used in
 # Colab/Kaggle notebooks. Exact revisions are pinned in models/manifest.json by

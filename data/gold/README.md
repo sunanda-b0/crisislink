@@ -87,3 +87,35 @@ If two independent checkers become available later, hand out `check/C1.csv` and
 `check/C2.csv` with `check/CHECKER_INSTRUCTIONS.md`, put the returned sheets in
 `check/returned/` and run `python -m crisislink check-agreement`. That replaces these labels
 and reports Cohen's kappa between the two checkers.
+
+## Entity marks (`entities.csv`)
+
+Names, places and other details inside each message, for testing entity extraction (spec
+task C) and, later, geocoding (CHANGELOG D32).
+
+| Type | What it marks |
+|---|---|
+| `LOCATION` | any place name, also outside Bengaluru |
+| `PEOPLE_COUNT` | how many people ("8 jana", "ಮೂವರು") |
+| `VULNERABLE` | elderly people, children, babies, pregnant or disabled people, ages of 60+, and anything the checker judged as making someone vulnerable |
+| `NEED` | what the person asks for |
+| `PHONE` | phone numbers |
+| `PERSON` | real names (none in this set) |
+
+- **How they were made:** the rule extractor (`crisislink.nlp.rules`) pre-marked every message
+  (`entities_premarked.csv`, 195 marks). team_1 then went through all 61 in chat, 10 at a time,
+  and kept, removed or added marks (`check/entity_check.csv`). `python -m crisislink
+  entities-from-check` applies those answers.
+- **Result:** 218 marks: 188 rule marks kept, 7 removed, 30 added by the checker.
+  - LOCATION 70, NEED 73, VULNERABLE 50, PEOPLE_COUNT 24, PHONE 1.
+- **Span rules:**
+  - A mark is always text that is in the message, copied exactly.
+  - A Kannada word keeps its case ending ("ಮಹದೇವಪುರದಲ್ಲಿ").
+  - "ಮೂರು ಮಕ್ಕಳು" is a count ("ಮೂರು") plus a vulnerable word ("ಮಕ್ಕಳು").
+  - Marks never overlap.
+- **Limits:**
+  - One checker, who also wrote 40 of the messages.
+  - The checker started from the rule marks, so this set favours the rules. Rule precision of
+    0.96 and recall of 0.86 on it are upper bounds (P2-5). It is a fair test for any other
+    extractor, such as the Phase 3 model.
+  - Some NEED marks are whole requests ("ಸುರಕ್ಷಿತವಾಗಿ ಕರೆದುಕೊಂಡು ಹೋಗಿ"), not single items.

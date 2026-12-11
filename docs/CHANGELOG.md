@@ -201,7 +201,7 @@ medical 7,104; shelter 3,712; missing_person 354; infrastructure_damage 7,078.
 
 ### Built
 - `crisislink.preprocessing.langid`: language ID. Kannada / Devanagari script rule first, then fastText `lid.176.ftz` (downloaded to `models/fasttext/`, SHA-256 pinned in the model registry; `ModelSpec` gains `sha256` and `path`).
-- `prepare-multilingual` (`crisislink.data.multilingual`): writes `data/processed/languages.parquet` (language of every public row) and `multilingual.parquet` (3,075 real non-English dev/test messages with their labels), plus a report.
+- `prepare-multilingual` (`crisislink.data.multilingual`): writes `data/processed/languages.parquet` (language of every public row) and `multilingual.parquet` (3,100 real non-English dev/test messages with their labels; first recorded as 3,075, corrected in Phase 2, P2-4), plus a report.
 - `make-check-sheets` / `check-agreement` (`crisislink.data.check`): blind label-check sheets for two checkers, Cohen's kappa, final labels in `data/gold/gold_labels.csv`. Sheets for C1 and C2 are in `data/gold/check/` with `CHECKER_INSTRUCTIONS.md`.
 - `dataset_stats` also writes `dataset_languages.csv` and `multilingual_test.csv`.
 
@@ -209,12 +209,14 @@ medical 7,104; shelter 3,712; missing_person 354; infrastructure_damage 7,078.
 | Language | Source | Messages | "Asking for help" labels |
 |---|---|---|---|
 | Haitian Creole | Haiti 2010 SMS originals (Disaster Response) | 741 | 352 yes / 389 no; every row has a need type |
-| French | Haiti SMS originals 124, tweets 27 | 151 | SMS: 25 yes / 99 no |
-| Italian | Sardinia 2013 flood tweets | 652 | 287 no / 365 unknown |
-| Tagalog | Manila and Philippines flood tweets | 134 | 73 no / 61 unknown |
-| Spanish and 6 others | tweets | 33 | no / unknown only |
+| French | Haiti SMS originals 124, tweets 6 | 130 | SMS: 25 yes / 99 no |
+| Italian | Sardinia 2013 flood tweets | 672 | 292 no / 380 unknown |
+| Tagalog | Manila and Philippines flood tweets | 139 | 75 no / 64 unknown |
+| Spanish and 6 others | tweets (1 Spanish SMS) | 45 | no / unknown only (the SMS: yes) |
 
-The dev split adds 708 Creole, 122 French SMS and 301 Spanish, 64 Italian, 59 Portuguese tweets (among others).
+The dev split adds 708 Creole, 122 French SMS and 305 Spanish, 64 Italian, 62 Portuguese tweets (among others).
+
+The tweet counts in this table were corrected in Phase 2 (P2-4): the first version came from a run before the `RT @user:` cleaning fix, which tagged some English retweets as French or left them `und`.
 
 ### Decisions
 | # | Decision | Why |
@@ -275,3 +277,81 @@ The dev split adds 708 Creole, 122 French SMS and 301 Spanish, 64 Italian, 59 Po
 
 ### Test results
 `python -m pytest -m "not network"`: 113 passed.
+
+## Phase 2 — Preprocessing, rule extraction and TF-IDF baselines (2026-12-12)
+
+### Built
+- `preprocessing/clean.py`: one cleaning function for every model. Unicode NFC, `RT @user:` prefix
+  and URLs removed, `@mentions` → `@user`, `#` dropped (the word stays), emoji removed, Kannada and
+  Devanagari digits → ASCII, number words → digits (English, Kannada script, romanised Kannada:
+  "ಮೂರು" / "mooru" / "three" → 3), lower case. The word pattern lists the Kannada and Devanagari
+  blocks explicitly, because Python's `\w` misses vowel signs. `drop_exact_retweets` removes
+  training rows that repeat another training row or a dev/test row after cleaning.
+- `preprocessing/langid.py`: romanised Kannada (`kn-Latn`) is detected by a word-list rule (D31).
+- `nlp/rules.py`: rule extractor for LOCATION (gazetteer names and aliases, Kannada case endings),
+  PEOPLE_COUNT, VULNERABLE, NEED and PHONE. Time units ("7 ತಿಂಗಳ", "8 ವರ್ಷ") block false counts.
+- `data/entities.py` and CLI `premark-entities` / `entities-from-check`: entity gold set (D32).
+- `nlp/baselines.py`: TF-IDF (word 1–2 grams + char_wb 2–5 grams) with logistic regression or
+  linear SVM (class-balanced), C chosen on dev macro-F1, one model per task. Scores on the English
+  public test set, on the real multilingual test set per language, and on the Kannada gold set
+  with 95% bootstrap intervals (`evaluation/results/baselines_*.csv`, `baselines.json`).
+  `run_all.py` step `baselines`.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D31 | Romanised Kannada is identified by a rule: ≥ 3 distinct words from a list of common romanised Kannada function words and verbs (`ROMAN_KANNADA`). Replaces D4's Dakshina char n-gram classifier. | No Latin-script Kannada model runs on this laptop (IndicLID needs `fairseq`). Check: 0 hits on 126,861 public rows and on the 3,100 multilingual rows; 17/17 romanised gold messages found. The list was written after reading those 17 messages, so that recall is optimistic (P2-2). |
+| D32 | Entity gold set: the rule extractor pre-marks the 61 gold messages (195 marks); one person (team_1) checked every message in chat, keeping, removing or adding marks. Result `data/gold/entities.csv`: 218 marks (188 rule marks kept, 7 removed, 30 added): LOCATION 70, NEED 73, VULNERABLE 50, PEOPLE_COUNT 24, PHONE 1. | No annotators or Label Studio session were available. Checking pre-marks is faster than marking from scratch, but it favours the rules (P2-5). |
+
+### Results (`evaluation/results/baselines_scores.csv`)
+English public test set (run `all`; dev-selected: actionable SVM C=0.5, category SVM C=0.2,
+informative LR C=2.0):
+
+| Task | Score |
+|---|---|
+| Actionable | F1 0.61 (P 0.57, R 0.67), macro-F1 0.79 |
+| Category (7 classes) | macro-F1 0.69, rescue recall 0.44 |
+| Informative | F1 0.90, macro-F1 0.80 |
+
+Real non-English test messages (run `all`): the English-trained baseline barely transfers.
+
+| Language | n | Actionable recall | Informative F1 | Category macro-F1 |
+|---|---|---|---|---|
+| Haitian Creole | 741 | 0.01 (352 positives) | 0.37 | 0.12 |
+| French | 130 | 0.04 (25) | 0.22 | 0.19 |
+| Italian | 672 | — (no positives) | 0.53 | 0.48 |
+| Tagalog | 139 | — (no positives) | 0.54 | 0.49 |
+| Spanish | 29 | 0 (1) | 0.89 | 0.29 |
+
+Kannada gold set (61 messages, 47 actionable), with 95% bootstrap intervals:
+
+| Run | Actionable recall | Category macro-F1 |
+|---|---|---|
+| all | 0.28 [0.15, 0.40] | 0.14 [0.08, 0.18] |
+| — Kannada script / mixed (44) | 0.16 [0.03, 0.29] | 0.14 |
+| — romanised Kannada (17) | 0.53 [0.29, 0.79] | 0.15 |
+| en_only | same as `all` to 2 decimals | 0.14 |
+| weak_category | 0.28 | **0.29** [0.18, 0.38] (romanised 0.52) |
+| romanised_key | 0.23 | 0.15 |
+
+Findings:
+- The weak need-type labels (D15) double Kannada category macro-F1 (0.14 → 0.29) but cost 0.01 on
+  English public test (0.69 → 0.68). They are kept as an option, not the default.
+- English-only training is as good as all-language training on Kannada, and **better** for
+  informativeness on Haitian Creole (0.37 → 0.58), French (0.22 → 0.66) and Tagalog (0.54 → 0.81):
+  the non-English CrisisLexT26 training tweets (D28) hurt rather than help.
+- TF-IDF cannot read Kannada script it has never seen: script-Kannada recall is 0.16. This is the
+  baseline the Phase 3 multilingual encoders must beat.
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P2-1 | A romanised spelling key (doubled vowels, aspirates, w/v, z/j folded) was tried as a TF-IDF preprocessing step and dropped. | No gain: Kannada actionable recall fell (0.28 → 0.23); English unchanged. Kept as the `romanised_key` ablation run. |
+| P2-2 | The romanised-Kannada recall of D31 (17/17) is optimistic. | The word list was written after reading the gold messages. New writers may use words not on the list. |
+| P2-3 | `scikit-learn==1.7.2` (not 1.10.0), with `scipy==1.18.1`, `joblib==1.6.0`. | Smart App Control blocked a compiled file of 1.10.0, as with pandas (P1-1). |
+| P2-4 | The Phase 1b part 3 language tables were regenerated: 3,100 multilingual rows (was 3,075), French test 130 (SMS 124 + tweets 6), Italian 672, Tagalog 139. | They came from a run before the `RT @user:` fix; `dataset_languages.csv`, `multilingual_test.csv` and `dataset_dedup.json` are now current. |
+| P2-5 | Entity scores of the rule extractor on D32 are biased upwards (precision 0.96, recall 0.86 against the checked marks). | The checker started from the rule marks; a mark the rules missed is less likely to be added than to be kept. Reported as `rule_*_biased` in `gold_entities.json`. |
+| P2-6 | `drop_exact_retweets` removed 0 rows. | Phase 1 already removed exact duplicates per source; the step is kept as a guard. |
+
+### Test results
+`python -m pytest -m "not network"`: see the commit; ruff clean.

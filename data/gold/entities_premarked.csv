@@ -1,0 +1,196 @@
+message_id,type,start,end,text,origin
+T1-001,LOCATION,5,24,ಬೆಳ್ಳಂದೂರಲ್ಲಿರ್ತೀವಿ,rule
+T1-002,LOCATION,0,6,ಯಮಲೂರು,rule
+T1-002,PEOPLE_COUNT,75,80,25 ಜನ,rule
+T1-003,LOCATION,7,20,ಕಡುಬೇಸಿನಹಳ್ಳಿ,rule
+T1-003,PEOPLE_COUNT,38,43,15 ಜನ,rule
+T1-003,NEED,53,57,ಊಟನೇ,rule
+T1-004,PEOPLE_COUNT,16,22,ಇಬ್ಬರೂ,rule
+T1-004,PEOPLE_COUNT,144,150,ಇಬ್ಬರೂ,rule
+T1-004,LOCATION,208,216,Ecospace,rule
+T1-004,LOCATION,222,231,Bellandur,rule
+T1-005,VULNERABLE,5,10,ಕಿವುಡ,rule
+T1-005,LOCATION,56,70,Bellandur gate,rule
+T1-006,LOCATION,5,14,Bellandur,rule
+T1-006,NEED,197,199,ಊಟ,rule
+T1-007,LOCATION,5,17,Varthur lake,rule
+T1-007,LOCATION,37,47,Whitefield,rule
+T1-008,LOCATION,0,8,ಪನತ್ತೂರು,rule
+T1-008,VULNERABLE,34,38,ಅಜ್ಜ,rule
+T1-008,VULNERABLE,39,44,ಅಜ್ಜಿ,rule
+T1-008,NEED,57,59,ಊಟ,rule
+T1-008,NEED,167,169,ಊಟ,rule
+T1-009,VULNERABLE,45,54,pregnancy,rule
+T1-009,LOCATION,80,88,Ecospace,rule
+T1-009,NEED,190,199,ambulance,rule
+T1-009,NEED,205,217,medical help,rule
+T1-010,NEED,36,47,rescue team,rule
+T1-011,NEED,16,24,dialysis,rule
+T1-011,LOCATION,38,54,Old Airport Road,rule
+T1-011,LOCATION,91,104,ಮಹದೇವಪುರದಲ್ಲಿ,rule
+T1-011,NEED,138,147,Ambulance,rule
+T1-012,LOCATION,51,69,Hope Farm junction,rule
+T1-012,NEED,75,86,relief camp,rule
+T1-012,VULNERABLE,147,150,ಮಗು,rule
+T1-013,LOCATION,40,49,Bellandur,rule
+T1-014,LOCATION,0,9,ಮಹದೇವಪುರದ,rule
+T1-014,NEED,115,121,tanker,rule
+T1-014,NEED,143,154,ಕುಡಿಯೋ ನೀರೂ,rule
+T1-015,LOCATION,0,19,Kaikondrahalli lake,rule
+T1-015,NEED,232,243,rescue team,rule
+T1-016,LOCATION,0,23,Kadubeesanahalli bridge,rule
+T1-016,PEOPLE_COUNT,47,51,8 ಜನ,rule
+T1-017,LOCATION,46,59,Doddanekkundi,rule
+T1-017,PEOPLE_COUNT,89,93,5 ಜನ,rule
+T1-017,VULNERABLE,111,114,ಮಗು,rule
+T1-017,VULNERABLE,163,166,ಮಗು,rule
+T1-017,NEED,223,233,safe place,rule
+T1-018,LOCATION,0,13,ಮಹದೇವಪುರದಲ್ಲಿ,rule
+T1-018,VULNERABLE,136,142,ಮಕ್ಕಳು,rule
+T1-019,LOCATION,0,7,ಯಮಲೂರಿನ,rule
+T1-019,VULNERABLE,98,101,ಮಗು,rule
+T1-019,VULNERABLE,132,139,ಮಗುವಿಗೆ,rule
+T1-019,NEED,145,149,ಹಾಲು,rule
+T1-020,VULNERABLE,16,23,ವಯಸ್ಸಾದ,rule
+T1-020,LOCATION,29,40,ಕಾಸವನಹಳ್ಳಿಯ,rule
+T1-021,VULNERABLE,0,7,ಅಜ್ಜಿಗೆ,rule
+T1-021,VULNERABLE,8,15,85 ವರ್ಷ,rule
+T1-021,LOCATION,41,49,ಗುಂಜೂರಿನ,rule
+T1-021,VULNERABLE,99,108,ಅಜ್ಜಿಯನ್ನ,rule
+T1-022,LOCATION,0,12,Varthur lake,rule
+T1-023,LOCATION,0,11,Munnekollal,rule
+T1-023,PEOPLE_COUNT,62,70,ಇಬ್ಬರಿಗೂ,rule
+T1-023,VULNERABLE,71,78,70 ವರ್ಷ,rule
+T1-024,VULNERABLE,11,17,ಮಕ್ಕಳು,rule
+T1-024,LOCATION,18,32,Bellandur lake,rule
+T1-024,PEOPLE_COUNT,98,104,ಇಬ್ಬರೂ,rule
+T1-024,VULNERABLE,145,151,ಮಕ್ಕಳು,rule
+T1-026,LOCATION,15,23,Panathur,rule
+T1-026,LOCATION,155,163,Panathur,rule
+T1-027,LOCATION,6,32,Panathur railway underpass,rule
+T1-027,PEOPLE_COUNT,112,117,ಮೂವರು,rule
+T1-027,NEED,179,190,rescue team,rule
+T1-028,LOCATION,0,16,Old Airport Road,rule
+T1-029,LOCATION,18,28,Carmelaram,rule
+T1-029,PEOPLE_COUNT,72,77,ಇಬ್ಬರ,rule
+T1-030,LOCATION,21,29,ಮಹದೇವಪುರ,rule
+T1-030,LOCATION,31,41,ಬೆಳ್ಳಂದೂರು,rule
+T1-031,LOCATION,0,13,ಮಹದೇವಪುರದಲ್ಲಿ,rule
+T1-031,PEOPLE_COUNT,117,123,ಇಬ್ಬರೂ,rule
+T1-031,VULNERABLE,124,134,ವಯಸ್ಸಾದವರು,rule
+T1-031,NEED,201,211,safe place,rule
+T1-032,LOCATION,0,5,Hoodi,rule
+T1-032,PEOPLE_COUNT,17,23,ಆರು ಜನ,rule
+T1-032,PEOPLE_COUNT,33,37,ಮೂರು,rule
+T1-032,VULNERABLE,38,44,ಮಕ್ಕಳು,rule
+T1-032,NEED,166,168,ಊಟ,rule
+T1-033,LOCATION,0,17,Yemalur main road,rule
+T1-033,NEED,80,86,oxygen,rule
+T1-033,NEED,202,211,generator,rule
+T1-033,NEED,217,229,medical help,rule
+T1-034,LOCATION,0,20,Rainbow Drive layout,rule
+T1-034,NEED,86,97,rescue team,rule
+T1-035,NEED,20,27,tablets,rule
+T1-035,LOCATION,47,51,ITPL,rule
+T1-035,NEED,129,135,ಮಾತ್ರೆ,rule
+T1-035,LOCATION,145,155,Whitefield,rule
+T1-035,NEED,169,177,medicine,rule
+T1-036,LOCATION,0,10,Carmelaram,rule
+T1-036,NEED,50,57,Inhaler,rule
+T1-036,NEED,146,153,inhaler,rule
+T1-036,NEED,159,165,doctor,rule
+T1-037,LOCATION,124,129,Hoodi,rule
+T1-037,NEED,148,154,ಮಾತ್ರೆ,rule
+T1-037,NEED,174,180,doctor,rule
+T1-037,NEED,186,194,medicine,rule
+T1-038,LOCATION,13,25,Mahadevapura,rule
+T1-038,NEED,233,244,rescue team,rule
+T1-039,LOCATION,0,11,ಯಮಲೂರಿನಲ್ಲಿ,rule
+T1-039,VULNERABLE,17,20,ತಾತ,rule
+T1-039,NEED,106,115,Ambulance,rule
+T1-039,NEED,203,215,medical help,rule
+T1-039,VULNERABLE,230,237,ತಾತನಿಗೆ,rule
+T1-040,LOCATION,0,17,Kundalahalli gate,rule
+T1-040,PEOPLE_COUNT,52,61,ನಾಲ್ಕು ಜನ,rule
+T1-040,VULNERABLE,123,131,pregnant,rule
+T1-040,NEED,193,203,safe place,rule
+F1-001,LOCATION,50,59,Bengaluru,rule
+F1-002,NEED,23,30,insulin,rule
+F1-002,LOCATION,56,65,Bellandur,rule
+F1-002,NEED,182,189,insulin,rule
+F1-003,LOCATION,0,26,Panathur railway underpass,rule
+F1-004,LOCATION,0,12,Marathahalli,rule
+F1-004,NEED,78,80,ಊಟ,rule
+F1-004,NEED,102,104,ಊಟ,rule
+F1-005,LOCATION,23,43,Kariyammana Agrahara,rule
+F1-005,LOCATION,45,59,Bellandur lake,rule
+F1-005,VULNERABLE,111,114,ತಾತ,rule
+F1-005,VULNERABLE,115,125,wheelchair,rule
+F1-005,VULNERABLE,182,185,ತಾತ,rule
+F1-005,NEED,277,288,rescue team,rule
+F1-006,LOCATION,135,142,Varthur,rule
+F1-006,NEED,231,243,medical help,rule
+F1-006,NEED,246,255,ambulance,rule
+F1-007,LOCATION,0,18,Hope Farm junction,rule
+F1-007,NEED,19,30,relief camp,rule
+F1-007,VULNERABLE,198,202,magu,rule
+F1-008,NEED,49,57,dialysis,rule
+F1-008,LOCATION,67,83,Old Airport Road,rule
+F1-008,LOCATION,121,133,Mahadevapura,rule
+F1-008,NEED,171,180,ambulance,rule
+F1-008,NEED,211,219,Dialysis,rule
+F1-008,NEED,307,316,transport,rule
+F1-009,LOCATION,40,52,Mahadevapura,rule
+F1-009,NEED,239,250,rescue team,rule
+F1-010,LOCATION,0,7,Yemalur,rule
+F1-010,NEED,87,91,food,rule
+F1-010,NEED,98,112,kudiyoke neeru,rule
+F1-010,PEOPLE_COUNT,139,143,ibru,rule
+F1-010,VULNERABLE,144,151,elderly,rule
+F1-010,NEED,212,216,food,rule
+F1-010,NEED,223,237,drinking water,rule
+F1-011,LOCATION,35,47,Varthur lake,rule
+F1-011,LOCATION,59,69,Whitefield,rule
+F1-012,LOCATION,10,18,Ecospace,rule
+F1-012,NEED,212,223,Rescue team,rule
+F1-013,LOCATION,0,7,Yemalur,rule
+F1-013,PEOPLE_COUNT,65,75,25 workers,rule
+F1-013,NEED,138,145,shelter,rule
+F1-013,NEED,201,210,tarpaulin,rule
+F1-013,NEED,239,249,safe place,rule
+F1-014,LOCATION,25,37,Varthur Kodi,rule
+F1-014,PEOPLE_COUNT,89,95,5 jana,rule
+F1-014,PEOPLE_COUNT,98,102,ibru,rule
+F1-014,VULNERABLE,110,117,makkalu,rule
+F1-014,NEED,222,229,shelter,rule
+F1-014,NEED,256,267,relief camp,rule
+F1-015,LOCATION,0,17,Green Glen Layout,rule
+F1-015,LOCATION,19,28,Bellandur,rule
+F1-015,PEOPLE_COUNT,70,81,naalku jana,rule
+F1-015,VULNERABLE,95,99,ajji,rule
+F1-015,NEED,197,208,Rescue team,rule
+F1-016,LOCATION,12,18,Hebbal,rule
+F1-016,PEOPLE_COUNT,48,52,ibru,rule
+F1-016,VULNERABLE,53,60,70+ age,rule
+F1-016,LOCATION,62,73,Munnekollal,rule
+F1-016,PEOPLE_COUNT,129,133,Ibru,rule
+F1-017,LOCATION,0,13,Kasavanahalli,rule
+F1-017,PEOPLE_COUNT,32,38,8 jana,rule
+F1-017,VULNERABLE,54,58,baby,rule
+F1-017,VULNERABLE,70,74,Baby,rule
+F1-017,NEED,85,89,milk,rule
+F1-017,NEED,109,123,drinking water,rule
+F1-017,NEED,156,167,relief camp,rule
+F1-017,VULNERABLE,174,178,baby,rule
+F1-018,LOCATION,0,17,Kundalahalli Gate,rule
+F1-018,PEOPLE_COUNT,60,71,naalku jana,rule
+F1-018,VULNERABLE,82,90,pregnant,rule
+F1-018,NEED,220,227,shelter,rule
+F1-019,LOCATION,45,59,Bellandur lake,rule
+F1-020,VULNERABLE,21,25,magu,rule
+F1-020,LOCATION,37,55,Hope Farm junction,rule
+F1-020,VULNERABLE,175,182,makkalu,rule
+F1-020,NEED,191,202,Rescue team,rule
+F1-020,PHONE,257,268,90000 00000,rule
+F1-021,LOCATION,21,33,Varthur Kodi,rule
+F1-021,NEED,250,260,safe place,rule

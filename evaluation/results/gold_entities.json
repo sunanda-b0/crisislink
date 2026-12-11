@@ -1,0 +1,19 @@
+{
+  "messages": 61,
+  "checked": 61,
+  "rule_marks": 195,
+  "rule_marks_kept": 188,
+  "checker_added": 30,
+  "final_marks": 218,
+  "final_by_type": {
+    "LOCATION": 70,
+    "NEED": 73,
+    "PEOPLE_COUNT": 24,
+    "PHONE": 1,
+    "VULNERABLE": 50
+  },
+  "rule_precision_biased": 0.964,
+  "rule_recall_biased": 0.862,
+  "note": "The checker started from the rule marks; rule scores here are biased (P2-5).",
+  "problems": []
+}

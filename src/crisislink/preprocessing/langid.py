@@ -4,8 +4,10 @@
 2. Otherwise fastText ``lid.176.ftz`` (176 languages, incl. Haitian Creole ``ht``).
    Below ``min_prob``, or with fewer than ``min_words`` words, the result is ``und``.
 
-Romanised Kannada ("neeru jaasti aagide") is not recognised yet: fastText has no Latin-
-script Kannada class. D4 plans a char n-gram classifier for it in Phase 2.
+Between the two, romanised Kannada ("neeru jaasti aagide") is ``kn-Latn`` when at least
+three different common Kannada words from ``ROMAN_KANNADA`` appear (D31). fastText has no
+Latin-script Kannada class, and D4's char n-gram classifier needs training data that does
+not exist yet (P2-2).
 
 The fastText wheel calls ``np.array(..., copy=False)``, which NumPy 2 rejects, so
 ``LangID`` calls the low-level predictor directly.
@@ -25,6 +27,121 @@ _STRIP = re.compile(r"\bRT\s+@\w+:?|https?://\S+|www\.\S+|@\w+|#|\bRT\b", re.IGN
 _WORD = re.compile(r"[^\W\d_]{2,}", re.UNICODE)
 _SPACE = re.compile(r"\s+")
 SCRIPTS = {"KANNADA": "kn", "DEVANAGARI": "hi"}
+KN_LATN = "kn-Latn"
+
+# Common romanised Kannada words (spelling variants included). Chosen to avoid English,
+# French, Creole, Italian, Spanish and Tagalog words: on the 126,861 public rows and the
+# 3,100 non-English test rows, three matches never occur (Phase 2, D31).
+ROMAN_KANNADA = frozenset(
+    [
+        "illa",
+        "ilva",
+        "beku",
+        "beda",
+        "madi",
+        "maadi",
+        "madbeku",
+        "madakke",
+        "madthira",
+        "madbahuda",
+        "alli",
+        "illi",
+        "alle",
+        "ide",
+        "idhe",
+        "ideya",
+        "idare",
+        "iddare",
+        "idivi",
+        "iddini",
+        "idini",
+        "iddivi",
+        "nanna",
+        "namma",
+        "nam",
+        "naanu",
+        "naavu",
+        "navu",
+        "yaaradru",
+        "yaradru",
+        "yaaru",
+        "agthilla",
+        "aagthilla",
+        "agthide",
+        "aagthide",
+        "hatra",
+        "hathra",
+        "hathira",
+        "neeru",
+        "neer",
+        "mane",
+        "maneli",
+        "manege",
+        "tumba",
+        "thumba",
+        "kooda",
+        "swalpa",
+        "jana",
+        "makkalu",
+        "magu",
+        "magalu",
+        "appa",
+        "amma",
+        "ajji",
+        "anta",
+        "antha",
+        "agide",
+        "aagide",
+        "bandide",
+        "bandidare",
+        "hogbedi",
+        "hogakke",
+        "barakke",
+        "helthidare",
+        "helidru",
+        "sikkidre",
+        "illige",
+        "ivattu",
+        "iga",
+        "eega",
+        "naale",
+        "ondu",
+        "eradu",
+        "ibru",
+        "ibbaru",
+        "nodi",
+        "nodidira",
+        "nodde",
+        "agbahudu",
+        "banni",
+        "heli",
+        "kalisi",
+        "karkondu",
+        "hogbeku",
+        "agalla",
+        "agolla",
+        "enu",
+        "yenu",
+        "yen",
+        "hege",
+        "houdu",
+        "howdu",
+        "sakku",
+        "aadre",
+        "adre",
+        "aadru",
+        "bere",
+        "bartha",
+        "bartide",
+        "ansutte",
+        "kelage",
+        "mele",
+        "olage",
+        "horage",
+        "horagade",
+    ]
+)
+_LATIN_WORD = re.compile(r"[a-z]+")
 
 
 class Predictor(Protocol):
@@ -48,6 +165,11 @@ def script_lang(text: str, share: float = 0.5) -> str | None:
     return None
 
 
+def romanised_kannada(text: str, min_matches: int = 3) -> bool:
+    """True when ``text`` uses at least ``min_matches`` different ``ROMAN_KANNADA`` words."""
+    return len(set(_LATIN_WORD.findall(text.lower())) & ROMAN_KANNADA) >= min_matches
+
+
 class LangID:
     """fastText language ID with the script rule in front."""
 
@@ -69,6 +191,8 @@ def detect(text: str | None, lid: Predictor, min_prob: float = 0.5, min_words: i
     by_script = script_lang(t)
     if by_script:
         return by_script
+    if romanised_kannada(t):
+        return KN_LATN
     if len(_WORD.findall(t)) < min_words:
         return UND
     lang, prob = lid.predict(t)

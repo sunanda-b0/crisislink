@@ -21,6 +21,7 @@ from crisislink.common.config import Config, load_config
 from crisislink.common.logging_setup import get_logger, setup_logging
 from crisislink.common.seed import set_seed
 from crisislink.data import stats as dataset_stats
+from crisislink.nlp import baselines
 
 log = get_logger("evaluation")
 
@@ -29,6 +30,7 @@ Step = Callable[[Config, Path], None]
 # name -> step function, one or more per phase.
 STEPS: dict[str, Step] = {
     "dataset_stats": dataset_stats.run,  # Phase 1
+    "baselines": lambda cfg, results: baselines.run(cfg, results),  # Phase 2
 }
 
 
