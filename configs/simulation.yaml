@@ -1,8 +1,25 @@
-# Simulation scenarios used by the replay simulator and Phase 9 ablations.
-# Run a scenario by name, e.g. `python -m crisislink.simulator --scenario bengaluru_small` (Phase 7).
+# Replay simulator (Phase 7) and the scenarios used by the Phase 9 ablations.
+# Scenarios replay the 100 scenario cards (real Kannada messages where they exist,
+# disclosed synthetic ones otherwise, plus reposts and public noise tweets); card minutes
+# 30-715 are scaled to duration_minutes (compressed, so teams are under pressure). Run: python -m crisislink simulate --scenario NAME
+engine:
+  tail_minutes: 240            # teams keep working after the last message
+  tick_minutes: 1
+  critical_target_minutes: 60  # "% of critical incidents served within the target time"
+  actionable_threshold: 0.5
+  serve_radius_km: 1.0         # a dispatch more than 1 km from the true place is wasted
+  solver_seconds: 2.0          # OR-Tools time limit per re-plan inside the simulator
+  urgency_encoder: minilm      # frozen encoder + logistic-regression head from Phase 3
+  urgency_run: all
+  depots:                      # illustrative bases at locality centres outside flood zones
+    ambulance: [Marathahalli, Whitefield, Hoodi]
+    ndrf_team: [Marathahalli, Kadubeesanahalli]
+  boat_staging: 3              # boats start on dry road next to the three largest flood zones
+
 scenarios:
   bengaluru_small:
     n_messages: 200
+    n_incidents: 50
     duration_minutes: 120
     teams: {boat: 3, ambulance: 3, ndrf_team: 2}
     flood_zones: [bellandur, mahadevapura, varthur]

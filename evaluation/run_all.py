@@ -23,7 +23,8 @@ from crisislink.common.seed import set_seed
 from crisislink.data import stats as dataset_stats
 from crisislink.dedup import evaluate as dedup
 from crisislink.geocoding import evaluate as geocoding
-from crisislink.nlp import baselines
+from crisislink.nlp import baselines, encoder_heads
+from crisislink.simulator import run as simulation
 
 log = get_logger("evaluation")
 
@@ -33,8 +34,10 @@ Step = Callable[[Config, Path], None]
 STEPS: dict[str, Step] = {
     "dataset_stats": dataset_stats.run,  # Phase 1
     "baselines": lambda cfg, results: baselines.run(cfg, results),  # Phase 2
+    "encoder_heads": lambda cfg, results: encoder_heads.run(cfg, results),  # Phase 3
     "geocoding": lambda cfg, results: geocoding.run(cfg, results),  # Phase 4
     "dedup": lambda cfg, results: dedup.run(cfg, results),  # Phase 4
+    "simulation": lambda cfg, results: simulation.run(cfg, results),  # Phases 7 and 9
 }
 
 

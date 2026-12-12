@@ -12,7 +12,7 @@ The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur).
 Everything runs locally on a laptop CPU using open models (Hugging Face), OpenStreetMap
 and OR-Tools. No paid APIs are used.
 
-> **Status:** Phases 1–2 done: public datasets, real multilingual test set, 61 real Kannada messages with checked labels and entity marks (`data/gold/README.md`), cleaning, rule entity extraction, TF-IDF baselines, OpenStreetMap geocoding and deduplication (Phase 4). See [docs/CHANGELOG.md](docs/CHANGELOG.md) for results
+> **Status:** Phases 1–8 built and Phase 9 simulation results in (Phase 3 encoder tables still running on CPU). Real multilingual test set, 61 real Kannada messages with checked labels and entity marks, TF-IDF baselines, frozen multilingual encoders, OpenStreetMap geocoding, dedup, priority score, OR-Tools allocation, scenario simulator and dashboard. See [docs/CHANGELOG.md](docs/CHANGELOG.md) for results
 > and design decisions.
 
 ## Windows setup (fresh machine)
@@ -24,8 +24,6 @@ In PowerShell:
 ```powershell
 winget install Python.Python.3.11
 winget install Git.Git
-# Needed later for the dashboard (Phase 8):
-winget install OpenJS.NodeJS.LTS
 ```
 
 Close and reopen PowerShell so the new commands are on `PATH`. Check with `py -3.11 --version`.
@@ -50,6 +48,21 @@ python -m pytest                    # all tests
 python -m pytest -m "not network"   # offline only
 python -m crisislink info    # prints the loaded configuration
 ```
+
+### 4. Data, results and the dashboard
+
+```powershell
+python -m crisislink fetch-data          # public datasets (Phase 1)
+python -m crisislink prepare-data
+python -m crisislink fetch-gazetteer     # OpenStreetMap place names (Overpass)
+python -m crisislink fetch-roads         # OpenStreetMap roads and water
+python evaluation/run_all.py             # every table in evaluation/results/ (hours on CPU)
+python -m crisislink simulate            # policies and ablations only
+python -m crisislink serve               # dashboard at http://127.0.0.1:8000
+```
+
+The dashboard needs `models/encoder_heads/minilm__all.joblib` (from the `encoder_heads`
+step) and internet access for map tiles and the JavaScript libraries.
 
 If `Activate.ps1` is blocked, run this once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
@@ -135,7 +148,7 @@ src/crisislink/ common/ ingestion/ preprocessing/ nlp/ geocoding/ dedup/ priorit
 scripts/        PowerShell entry points
 training/       training scripts + Colab/Kaggle notebooks
 evaluation/     metrics, ablations, figures; run_all.py regenerates evaluation/results/
-frontend/       React + Vite + Leaflet dashboard (Phase 8)
+frontend/       React (ES modules, no build) + Leaflet dashboard (Phase 8)
 tests/          unit/ and integration/
 docs/           CHANGELOG, design notes, results
 ```

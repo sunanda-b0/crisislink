@@ -26,3 +26,9 @@ tokenizers==0.23.3
 sentencepiece==0.2.3
 safetensors==0.8.0
 huggingface-hub==2.7.0
+# Phase 6: road graph, flood polygons and the OR-Tools CVRPTW (OSMnx not used, D38).
+shapely==2.2.0
+ortools==9.15.6755
+# Phase 8: API behind the dashboard.
+fastapi==0.167.0
+uvicorn==0.56.0

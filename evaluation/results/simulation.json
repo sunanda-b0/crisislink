@@ -1,0 +1,282 @@
+{
+  "scenario": "bengaluru_acceptance",
+  "seeds": {
+    "7": {
+      "messages": 400,
+      "origin": {
+        "noise": 225,
+        "repost": 67,
+        "real": 61,
+        "synthetic": 47
+      },
+      "pipeline_seconds": {
+        "clean_langid": 0.261,
+        "embed": 18.268,
+        "classify": 0.01,
+        "entities": 0.833,
+        "geocode": 1.539
+      },
+      "latency_ms_per_message": 52.29,
+      "throughput_msgs_per_s": 19.1,
+      "messages_without_place": 243
+    },
+    "8": {
+      "messages": 400,
+      "origin": {
+        "noise": 229,
+        "repost": 63,
+        "real": 61,
+        "synthetic": 47
+      },
+      "pipeline_seconds": {
+        "clean_langid": 0.231,
+        "embed": 15.842,
+        "classify": 0.008,
+        "entities": 0.689,
+        "geocode": 1.4
+      },
+      "latency_ms_per_message": 45.44,
+      "throughput_msgs_per_s": 22.0,
+      "messages_without_place": 249
+    },
+    "9": {
+      "messages": 400,
+      "origin": {
+        "noise": 219,
+        "repost": 73,
+        "real": 61,
+        "synthetic": 47
+      },
+      "pipeline_seconds": {
+        "clean_langid": 0.226,
+        "embed": 16.204,
+        "classify": 0.006,
+        "entities": 0.678,
+        "geocode": 1.52
+      },
+      "latency_ms_per_message": 46.61,
+      "throughput_msgs_per_s": 21.5,
+      "messages_without_place": 237
+    }
+  },
+  "headline": {
+    "classifier_critical_response_reduction_vs_fcfs": 0.188,
+    "classifier_critical_within_target_fcfs": 0.252,
+    "classifier_critical_within_target_optimised": 0.281,
+    "classifier_wasted_dispatch_reduction_from_dedup": 0.867,
+    "oracle_nlp_critical_response_reduction_vs_fcfs": 0.351,
+    "oracle_nlp_critical_within_target_fcfs": 0.259,
+    "oracle_nlp_critical_within_target_optimised": 0.444,
+    "oracle_nlp_wasted_dispatch_reduction_from_dedup": 0.947
+  },
+  "bases": {
+    "ambulance": [
+      [
+        12.9534324,
+        77.6979388
+      ],
+      [
+        12.9669884,
+        77.7486294
+      ],
+      [
+        12.9959686,
+        77.718578
+      ]
+    ],
+    "ndrf_team": [
+      [
+        12.9534324,
+        77.6979388
+      ],
+      [
+        12.9394213,
+        77.6951897
+      ]
+    ],
+    "boat": [
+      [
+        12.9195245,
+        77.6674568
+      ],
+      [
+        12.9392434,
+        77.7314573
+      ],
+      [
+        12.979065,
+        77.6910049
+      ]
+    ]
+  },
+  "summary": [
+    {
+      "run": "fcfs",
+      "critical_within_target": "0.25 ± 0.03",
+      "critical_mean_response": "42.83 ± 8.15",
+      "critical_rescued": "14.33 ± 2.89",
+      "unserved_critical": "30.67 ± 2.89",
+      "people_rescued": "122.0 ± 22.11",
+      "actionable_rescued": "21.67 ± 2.31",
+      "actionable_mean_response": "59.33 ± 7.02",
+      "dispatches": "24.67 ± 2.52",
+      "wasted_dispatches": "3.0 ± 1.0",
+      "incidents_opened": "54.0 ± 10.15",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "priority",
+      "critical_within_target": "0.24 ± 0.04",
+      "critical_mean_response": "37.87 ± 10.0",
+      "critical_rescued": "14.33 ± 2.89",
+      "unserved_critical": "30.67 ± 2.89",
+      "people_rescued": "122.0 ± 22.11",
+      "actionable_rescued": "21.67 ± 2.31",
+      "actionable_mean_response": "61.5 ± 11.73",
+      "dispatches": "24.67 ± 2.52",
+      "wasted_dispatches": "3.0 ± 1.0",
+      "incidents_opened": "54.0 ± 10.15",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "optimised",
+      "critical_within_target": "0.28 ± 0.05",
+      "critical_mean_response": "34.01 ± 1.52",
+      "critical_rescued": "14.33 ± 2.89",
+      "unserved_critical": "30.67 ± 2.89",
+      "people_rescued": "123.0 ± 21.63",
+      "actionable_rescued": "22.0 ± 2.65",
+      "actionable_mean_response": "44.91 ± 1.12",
+      "dispatches": "25.0 ± 2.65",
+      "wasted_dispatches": "3.0 ± 1.0",
+      "incidents_opened": "54.0 ± 10.15",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "optimised_no_dedup",
+      "critical_within_target": "0.27 ± 0.02",
+      "critical_mean_response": "56.6 ± 2.46",
+      "critical_rescued": "15.67 ± 1.53",
+      "unserved_critical": "29.33 ± 1.53",
+      "people_rescued": "348.33 ± 50.96",
+      "actionable_rescued": "26.0 ± 0.0",
+      "actionable_mean_response": "81.77 ± 2.56",
+      "dispatches": "48.67 ± 3.51",
+      "wasted_dispatches": "22.67 ± 3.51",
+      "incidents_opened": "78.67 ± 11.93",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "fcfs_no_dedup",
+      "critical_within_target": "0.18 ± 0.02",
+      "critical_mean_response": "72.11 ± 10.56",
+      "critical_rescued": "14.0 ± 2.65",
+      "unserved_critical": "31.0 ± 2.65",
+      "people_rescued": "317.0 ± 19.92",
+      "actionable_rescued": "20.67 ± 3.21",
+      "actionable_mean_response": "104.02 ± 24.54",
+      "dispatches": "39.33 ± 7.02",
+      "wasted_dispatches": "18.67 ± 4.04",
+      "incidents_opened": "78.67 ± 11.93",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "static",
+      "critical_within_target": "0.24 ± 0.04",
+      "critical_mean_response": "36.69 ± 5.33",
+      "critical_rescued": "14.33 ± 2.89",
+      "unserved_critical": "30.67 ± 2.89",
+      "people_rescued": "123.0 ± 21.63",
+      "actionable_rescued": "22.0 ± 2.65",
+      "actionable_mean_response": "47.03 ± 4.62",
+      "dispatches": "25.0 ± 2.65",
+      "wasted_dispatches": "3.0 ± 1.0",
+      "incidents_opened": "54.0 ± 10.15",
+      "actionable_cards_detected": "33.0 ± 2.65"
+    },
+    {
+      "run": "optimised_en_only_model",
+      "critical_within_target": "0.32 ± 0.06",
+      "critical_mean_response": "31.96 ± 3.48",
+      "critical_rescued": "17.33 ± 2.52",
+      "unserved_critical": "27.67 ± 2.52",
+      "people_rescued": "158.67 ± 38.02",
+      "actionable_rescued": "25.33 ± 1.15",
+      "actionable_mean_response": "48.59 ± 2.44",
+      "dispatches": "28.33 ± 1.53",
+      "wasted_dispatches": "3.0 ± 1.0",
+      "incidents_opened": "56.67 ± 8.74",
+      "actionable_cards_detected": "35.67 ± 2.08"
+    },
+    {
+      "run": "fcfs_oracle_nlp",
+      "critical_within_target": "0.26 ± 0.01",
+      "critical_mean_response": "104.02 ± 5.86",
+      "critical_rescued": "31.67 ± 0.58",
+      "unserved_critical": "13.33 ± 0.58",
+      "people_rescued": "406.33 ± 26.69",
+      "actionable_rescued": "41.33 ± 0.58",
+      "actionable_mean_response": "117.92 ± 5.43",
+      "dispatches": "43.67 ± 0.58",
+      "wasted_dispatches": "2.33 ± 0.58",
+      "incidents_opened": "59.67 ± 0.58",
+      "actionable_cards_detected": "69.0 ± 0.0"
+    },
+    {
+      "run": "priority_oracle_nlp",
+      "critical_within_target": "0.25 ± 0.01",
+      "critical_mean_response": "112.31 ± 13.18",
+      "critical_rescued": "28.33 ± 1.53",
+      "unserved_critical": "16.67 ± 1.53",
+      "people_rescued": "393.0 ± 21.93",
+      "actionable_rescued": "38.0 ± 1.0",
+      "actionable_mean_response": "119.73 ± 10.48",
+      "dispatches": "40.33 ± 0.58",
+      "wasted_dispatches": "2.33 ± 0.58",
+      "incidents_opened": "59.67 ± 0.58",
+      "actionable_cards_detected": "69.0 ± 0.0"
+    },
+    {
+      "run": "optimised_oracle_nlp",
+      "critical_within_target": "0.44 ± 0.02",
+      "critical_mean_response": "67.36 ± 5.09",
+      "critical_rescued": "32.67 ± 0.58",
+      "unserved_critical": "12.33 ± 0.58",
+      "people_rescued": "455.67 ± 41.96",
+      "actionable_rescued": "44.33 ± 0.58",
+      "actionable_mean_response": "80.77 ± 5.23",
+      "dispatches": "46.67 ± 1.15",
+      "wasted_dispatches": "2.33 ± 0.58",
+      "incidents_opened": "59.67 ± 0.58",
+      "actionable_cards_detected": "69.0 ± 0.0"
+    },
+    {
+      "run": "static_oracle_nlp",
+      "critical_within_target": "0.39 ± 0.07",
+      "critical_mean_response": "72.31 ± 10.12",
+      "critical_rescued": "32.67 ± 0.58",
+      "unserved_critical": "12.33 ± 0.58",
+      "people_rescued": "429.0 ± 19.67",
+      "actionable_rescued": "43.67 ± 0.58",
+      "actionable_mean_response": "80.19 ± 8.32",
+      "dispatches": "46.0 ± 1.0",
+      "wasted_dispatches": "2.33 ± 0.58",
+      "incidents_opened": "59.67 ± 0.58",
+      "actionable_cards_detected": "69.0 ± 0.0"
+    },
+    {
+      "run": "optimised_oracle_nlp_no_dedup",
+      "critical_within_target": "0.27 ± 0.05",
+      "critical_mean_response": "129.47 ± 29.1",
+      "critical_rescued": "30.0 ± 3.0",
+      "unserved_critical": "15.0 ± 3.0",
+      "people_rescued": "467.33 ± 118.97",
+      "actionable_rescued": "43.67 ± 3.51",
+      "actionable_mean_response": "143.5 ± 24.8",
+      "dispatches": "87.33 ± 6.03",
+      "wasted_dispatches": "43.67 ± 2.52",
+      "incidents_opened": "143.67 ± 5.03",
+      "actionable_cards_detected": "69.0 ± 0.0"
+    }
+  ]
+}

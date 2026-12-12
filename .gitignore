@@ -26,6 +26,8 @@ data/synthetic/*
 !data/synthetic/spotcheck/
 data/gazetteer/*
 !data/gazetteer/aliases.csv
+# dashboard corrections hold message text: kept local
+data/feedback/
 !data/**/.gitkeep
 *.db
 *.sqlite

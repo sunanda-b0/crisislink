@@ -439,3 +439,175 @@ Dedup (`dedup_scores.csv`), card-grouped CV unless noted:
 
 ### Test results
 `python -m pytest -m "not network"`: see the commit; ruff clean.
+
+## Phase 3 — Multilingual encoders on CPU (code; results pending, 2026-12-12)
+
+### Built
+- `nlp/encoder_heads.py`, `run_all.py` step `encoder_heads`: for each frozen encoder (MiniLM,
+  LaBSE, MuRIL, XLM-R) every message is embedded once (cache in `data/interim/embeddings/`), and
+  one logistic-regression head per task is trained on the embeddings (class-balanced, C chosen on
+  dev macro-F1). Runs: `all`, `en_only` (spec ablation 3), `weak_category`. The Kannada few-shot
+  experiment ("add a small amount of Kannada data") adds the gold messages of 4 of 5 card-grouped
+  folds to training (sample weight 20) and scores the held-out fold.
+- Heads are saved per run as `models/encoder_heads/{encoder}__{run}.joblib`; the simulator and
+  dashboard use `minilm__all` for urgency (probability of `actionable`).
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D33 | No fine-tuning on the laptop: frozen encoders + linear heads replace the spec's fine-tuned multi-task MuRIL/XLM-R. Fine-tuning on a free Colab/Kaggle GPU is left as an optional step for a person to run (no notebook is provided yet). | The laptop has no GPU (i5-13420H, 16 GB). Embedding 128k messages takes about 30 min (MiniLM) to several hours (LaBSE, MuRIL, XLM-R) on CPU; a head trains in seconds to a minute. |
+
+### Results so far
+- MiniLM dev macro-F1 (English-dominated dev set): actionable 0.70, category 0.49, informative
+  0.78, lower than TF-IDF (0.79 / 0.66 / 0.82). Frozen general-purpose sentence vectors lose
+  the keyword cues TF-IDF uses; their value is cross-lingual transfer, which the gold and
+  multilingual test scores will show.
+- The full run (four encoders, test sets, few-shot) was still embedding with LaBSE when this was
+  written; its tables (`encoder_heads_*.csv`) are added in a later commit.
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P3-1 | Fine-tuned token-classification NER (spec Phase 2.3) is not built. | No GPU and no NER training data beyond the 218 checked marks (D32), which are the test set. The rule extractor (Phase 2) is the NER component; NER F1 is reported on D32 with its bias (P2-5). |
+| P3-2 | NER-based name masking is not built; the dashboard masks phone numbers and emails only. | Same reason. The scenario messages carry no real names (fake data, D19). |
+| P3-3 | Head fitting was first run in three processes at once and became ~100× slower (CPU thread oversubscription); the run was restarted alone, capped at 6 threads. | Logged so the timing figures are not misread. |
+
+## Phase 5 — Priority score (2026-12-12)
+
+### Built
+- `priority/score.py`: the spec's rule-weighted score with the weights in `configs/priority.yaml`
+  (unchanged design values: urgency 0.35, vulnerability 0.20, people 0.20, confirmations 0.10,
+  waiting 0.15). Every term is in [0, 1]; `breakdown` returns the weighted terms, which add up to
+  the score, and `explain` gives the one-line form shown on the dashboard
+  ("0.64 = urgency 0.33 + vulnerability 0.20 + …").
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D40 | Urgency = highest P(actionable) among an incident's messages (MiniLM head, Phase 3). Vulnerability = 1 if any message has a VULNERABLE entity. People = the **largest** count in any report, not the sum; 1 when none is given. Confirmations = number of merged reports. Waiting = minutes since the first report, capped at 180. | Reports of one family repeat the same count, so summing double-counts. No urgency-labelled data exists (TREC-IS needs the paid X API, D3), so actionable probability stands in for "life-threatening". |
+
+## Phase 6 — Rescue allocation (2026-12-12)
+
+### Built
+- `allocation/roads.py`, CLI `fetch-roads`: OSM roads and water for the operating area (Overpass,
+  ODbL) → an undirected graph in scipy sparse form (155,457 nodes, 170,932 edges,
+  5,347 km). Flood zones (D39), flooded edges (8.6%) removed for road teams. Travel minutes by
+  Dijkstra between any points, per vehicle mode.
+- `allocation/cvrptw.py`: OR-Tools routing model (spec Layer 6): per-team start, travel cost per
+  vehicle type, capacity (people per trip), shift limit, service time, priority-weighted arrival
+  time, and a drop penalty of `drop_penalty_scale × priority`. Guided local search, time-limited.
+- `data/flood_zones/flood_zones.geojson` (generated, committed).
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D38 | Flood zones are approximated from OSM: the named lakes of the 2022 flood areas (Bellandur, Chikka Bellandur, Varthur, Mahadevapura, Doddanekundi, Kaikondrahalli, Kundalahalli) buffered 250 m, plus drains and streams within 1.5 km of them buffered 120 m: 18 polygons, about 29 km². | No public hazard polygon for the 2022 Bengaluru floods was found. The file says it is an approximation, not a hazard map. |
+| D41 | Road teams snap only to the largest dry component ("mainland"); a point inside a zone or more than 0.5 km from the mainland is boats-only. Boats use every segment at boat speed. | Dry pockets cut off by water (e.g. part of Varthur) cannot be reached by road. |
+| D42 | One solve plans one trip per team: routes are open in the solver, and the simulator adds the drive back to base and unloading. A family larger than the biggest vehicle counts as a full load. | Rolling-horizon re-planning (spec) re-plans after each trip, so multi-trip routes inside one solve are not needed. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P6-1 | OSMnx is not used; the graph is built directly from Overpass `out geom` ways. | OSMnx pulls in geopandas and other compiled packages; Smart App Control blocks several compiled wheels on this laptop (P1-1, P2-3). `shapely==2.2.0` and `ortools==9.15.6755` load fine. |
+| P6-2 | D7 said boats use only flooded segments; they use every segment. | A boat still has to reach the flood edge by road (on a trailer); modelled as one speed. |
+| P6-3 | D8's return to depot/shelter is done by the simulator after each trip, not inside the solver. | D42. Shelters are the team bases. |
+| P6-4 | Team bases are illustrative: road teams at the dry-road point nearest Marathahalli, Whitefield, Hoodi and Kadubeesanahalli; boats at dry road next to the three largest zones. | No list of real fire/NDRF stations was available; `configs/simulation.yaml` sets them. |
+
+### Test results
+Acceptance (spec: 100 incidents, 8 teams): one solve with 100 random jobs and 8 teams on the real
+graph takes 10 s (travel matrices) + 20 s (solver limit); inside the simulator each re-plan is
+limited to 2 s.
+
+## Phase 7 — Simulator (2026-12-12)
+
+### Built
+- `simulator/scenario.py`: the 100 scenario cards as ground truth, arrival minutes (30–715)
+  compressed to the scenario length (120 min `bengaluru_small`, 50 cards; 180 min
+  `bengaluru_acceptance`, 100 cards); messages: the 61 real gold messages, one synthetic template
+  message for each other card (D39), "please share" reposts (Poisson, mean 1 per actionable card,
+  5–60 min later) and real public non-actionable tweets as noise, 400 messages in all.
+- `simulator/pipeline.py`: per message, cleaning → language ID → MiniLM embedding → urgency head →
+  rule entities → geocoding; timings for latency and throughput.
+- `simulator/engine.py`: minute-by-minute replay with incremental dedup (same rule as Phase 4),
+  priority, and four dispatch policies (D43); scored against the cards (D44).
+- `simulator/run.py`, CLI `simulate`, `run_all.py` step `simulation`.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D39 | Cards without a real message get one **synthetic** message from 9 templates (English, Kannada script, romanised Kannada), with the card's place, count, vulnerable person and need, and a fake phone number. They exist only in the simulator and are never NLP test data. | 47 of 100 cards have no human-written message; the simulation needs every situation to appear in the stream. |
+| D43 | Policies: `fcfs` (oldest incident to the nearest free team), `priority` (highest score first, nearest free team), `optimised` (OR-Tools every 10 min over free teams and all waiting incidents: rolling horizon), `static` (OR-Tools every 10 min over **new** incidents only, queued behind each team's trips; never re-planned). An `oracle_nlp` variant replaces the classifier with the true actionable label. | Spec ablations 1, 2 and 4; the oracle separates dispatch quality from classifier errors. |
+| D44 | Scoring: a stop rescues a card when most of the incident's reports come from it, it is actionable, the incident point is within 1 km of the card's true point, and it was not rescued before; otherwise the dispatch is wasted (false alarm, not actionable, wrong place, duplicate). `critical` = actionable rescue or medical card (45 of 100); target 60 min. | Vulnerability is left out of `critical` because it is an input of the priority score being evaluated. |
+
+## Phase 8 — API and dashboard (2026-12-12)
+
+### Built
+- `api/app.py`, CLI `serve`: FastAPI over one replayed scenario. `GET /api/state` (incidents
+  with score breakdown and masked messages, teams with routes, summary), `GET /api/flood-zones`,
+  `POST /api/step`, `POST /api/incidents/{id}/verify|reject|edit`, `POST /api/verify-all`.
+  With verification on (default), no team is sent to an unverified incident. Every action is
+  appended to `data/feedback/corrections.csv` (not committed) as a labelled example.
+- `frontend/`: map (OSM tiles, flood zones, incident pins coloured by priority and sized by
+  reports, team bases and dashed routes), priority queue with score bars and the messages
+  behind each incident, verify / reject / edit-count buttons, summary panel, play/step clock.
+- Checked live: index and assets served; after 40 min, 10 incidents awaited verification and no
+  team moved; after "verify all" and 30 min more, 2 incidents were reached and 3 teams were out.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D45 | React 19 and htm loaded as ES modules from esm.sh, Leaflet 1.9.4 from unpkg (pinned, with SRI hashes): no Node build step. | Vite needs esbuild, a native binary that Smart App Control may block; nothing has to be compiled. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P8-1 | No PostgreSQL/PostGIS, Redis or object storage: state is in memory, corrections go to CSV. | D9 (Windows defaults). One process serves one scenario. |
+| P8-2 | No live message ingestion (Telegram/ASR); the dashboard replays a scenario. | Out of the time available; the pipeline function is the same one a live ingester would call. |
+| P8-3 | The dashboard needs internet for map tiles and the JS libraries. | Can be vendored into `frontend/` for offline use. |
+
+## Phase 9 (part 1) — End-to-end simulation and ablations (2026-12-12)
+
+`bengaluru_acceptance`, 100 cards, 400 messages over 180 min, 8 teams (3 boats, 3 ambulances,
+2 NDRF), 3 seeds (7, 8, 9: synthetic messages, reposts and noise change). Mean ± sd over seeds
+(`simulation_summary.csv`, per run in `simulation_runs.csv`):
+
+| Run | Critical within 60 min | Critical mean response (min)* | Critical rescued (of 45) | Wasted dispatches | Incidents opened |
+|---|---|---|---|---|---|
+| fcfs | 0.25 ± 0.03 | 42.8 ± 8.2 | 14.3 | 3.0 | 54 |
+| priority | 0.24 ± 0.04 | 37.9 ± 10.0 | 14.3 | 3.0 | 54 |
+| **optimised** | **0.28 ± 0.05** | **34.0 ± 1.5** | 14.3 | 3.0 | 54 |
+| static | 0.24 ± 0.04 | 36.7 ± 5.3 | 14.3 | 3.0 | 54 |
+| optimised, no dedup | 0.27 ± 0.02 | 56.6 ± 2.5 | 15.7 | 22.7 | 79 |
+| fcfs, no dedup | 0.18 ± 0.02 | 72.1 ± 10.6 | 14.0 | 18.7 | 79 |
+| optimised, English-only classifier | 0.32 ± 0.06 | 32.0 ± 3.5 | 17.3 | 3.0 | 57 |
+| fcfs, oracle NLP | 0.26 ± 0.01 | 104.0 ± 5.9 | 31.7 | 2.3 | 60 |
+| priority, oracle NLP | 0.25 ± 0.01 | 112.3 ± 13.2 | 28.3 | 2.3 | 60 |
+| **optimised, oracle NLP** | **0.44 ± 0.02** | **67.4 ± 5.1** | 32.7 | 2.3 | 60 |
+| static, oracle NLP | 0.39 ± 0.07 | 72.3 ± 10.1 | 32.7 | 2.3 | 60 |
+| optimised, oracle NLP, no dedup | 0.27 ± 0.05 | 129.5 ± 29.1 | 30.0 | 43.7 | 144 |
+
+\* over rescued critical cards only; compare it together with "within 60 min", which counts all 45.
+
+Headline (spec form), averaged over seeds: compared with first-come-first-served dispatch,
+optimised dispatch reduced mean response time for critical incidents by **19%** with the
+classifier (35% with oracle NLP) and raised the share of critical incidents reached within
+60 minutes from 25% to 28% (26% → 44% with oracle NLP). Deduplication cut wasted dispatches by
+**87%** (95% with oracle NLP).
+
+Findings:
+- The classifier is the bottleneck: it finds about 33 of 69 actionable cards (oracle: 69), so
+  only ~14 of 45 critical cards are reached under any policy. With the oracle, teams become the
+  limit and routing matters much more.
+- Priority-first greedy dispatch is no better than FCFS: it sends the nearest free team to the
+  top incident however far away, so travel time eats the gain. Optimised routing is what helps.
+- Rolling re-planning beats static assignment with oracle NLP (0.44 vs 0.39 within target).
+- The English-only classifier detects slightly more Kannada requests than the all-language one
+  and does better end to end (0.32 vs 0.28 within target); this matches the Phase 2 finding
+  that the non-English CrisisLexT26 rows do not help.
+- Pipeline speed on the laptop CPU: 45–52 ms per message (19–22 messages/s), of which ~85% is
+  the MiniLM embedding.
+
+Limits: the scenario is built from the team's own cards (P1-6), half the messages are synthetic
+(D39), team bases are illustrative (P6-4), the flood zones are approximate (D38), and three seeds
+give wide intervals. "People rescued" is dominated by two cards with 150 and 200 people and is
+not used for conclusions.
