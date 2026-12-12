@@ -1,0 +1,127 @@
+{
+  "synthetic_rows": 2860,
+  "by_lang": {
+    "kn": 730,
+    "hi": 717,
+    "ta": 712,
+    "kn-Latn": 701
+  },
+  "minilm/all": {
+    "actionable": {
+      "C": 10.0,
+      "dev_macro_f1": 0.697,
+      "train_rows": 81285,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.6907
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.6942
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.697
+        }
+      ]
+    },
+    "category": {
+      "C": 1.0,
+      "dev_macro_f1": 0.4899,
+      "train_rows": 83906,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.4798
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.4899
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.4897
+        }
+      ]
+    },
+    "informative": {
+      "C": 10.0,
+      "dev_macro_f1": 0.7818,
+      "train_rows": 91057,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.7741
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.7798
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.7818
+        }
+      ]
+    }
+  },
+  "minilm/all_synth": {
+    "actionable": {
+      "C": 10.0,
+      "dev_macro_f1": 0.7072,
+      "train_rows": 84145,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.7002
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.7071
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.7072
+        }
+      ]
+    },
+    "category": {
+      "C": 10.0,
+      "dev_macro_f1": 0.4926,
+      "train_rows": 86766,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.4722
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.487
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.4926
+        }
+      ]
+    },
+    "informative": {
+      "C": 1.0,
+      "dev_macro_f1": 0.7779,
+      "train_rows": 93917,
+      "tried": [
+        {
+          "C": 0.1,
+          "dev_macro_f1": 0.771
+        },
+        {
+          "C": 1.0,
+          "dev_macro_f1": 0.7779
+        },
+        {
+          "C": 10.0,
+          "dev_macro_f1": 0.7769
+        }
+      ]
+    }
+  }
+}

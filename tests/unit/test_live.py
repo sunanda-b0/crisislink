@@ -228,3 +228,16 @@ def test_city_switch_keeps_each_city(tmp_path: Path) -> None:
 def test_dashboard_files_are_revalidated(tmp_path: Path) -> None:
     c = TestClient(create_app(live_session(tmp_path)))
     assert c.get("/static/app.js").headers["cache-control"] == "no-cache"
+
+
+def test_incident_view_speaks_plainly(tmp_path: Path) -> None:
+    from crisislink.nlp.rules import vulnerable_label
+
+    assert [vulnerable_label(w) for w in ("ಮಕ್ಕಳು", "ajji", "pregnant", "deaf")] == [
+        "children", "elderly", "pregnant", "disabled",
+    ]  # fmt: skip
+    session = live_session(tmp_path)
+    c = TestClient(create_app(session))
+    c.post("/api/messages", json={"text": "help, ajji stuck in Bellandur"})
+    inc = c.get("/api/state").json()["incidents"][0]
+    assert inc["place"] == "bellandur" and inc["waiting"] >= 0 and "eta" in inc

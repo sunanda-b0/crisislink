@@ -139,6 +139,7 @@ class BaselineRun(_Strict):
     train_langs: Literal["all", "en"] = "all"  # "en": English training rows only
     weak_category: bool = False  # fill missing categories from weak_category (D15)
     romanised_key: bool = False  # apply clean.romanised_key before the vectorisers
+    synthetic: bool = False  # add data/synthetic/train_messages.csv to training (D52)
 
 
 class BaselinesConfig(_Strict):
@@ -171,6 +172,7 @@ class EncoderHeadsConfig(_Strict):
     main_run: str
     fewshot_folds: int = Field(default=5, ge=2)  # Kannada few-shot: card-grouped folds
     fewshot_weight: float = Field(default=20.0, gt=0)  # sample weight of a gold row
+    synthetic_encoders: list[str] = Field(default_factory=lambda: ["minilm"])  # D52 step
 
     @model_validator(mode="after")
     def _main_run_exists(self) -> EncoderHeadsConfig:

@@ -36,6 +36,7 @@ from crisislink.nlp.baselines import (
     task_target,
 )
 from crisislink.nlp.encoders import embed_corpus
+from crisislink.preprocessing.clean import clean_text
 
 log = get_logger(__name__)
 
@@ -63,11 +64,16 @@ def fit_run(
     hc: EncoderHeadsConfig,
     categories: list[str],
     seed: int,
+    synthetic: pd.DataFrame | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     train = public[public["split"] == "train"]
     dev = public[public["split"] == "dev"]
     if run.train_langs == "en":
         train, dev = train[train["lang"] == "en"], dev[dev["lang"] == "en"]
+    if run.synthetic:  # training only; C is still chosen on the public dev set (D52)
+        if synthetic is None:
+            raise ValueError("run asks for synthetic data but none was given")
+        train = pd.concat([train, synthetic], ignore_index=True)
     x_tr, x_dv = emb(train["id"]), emb(dev["id"])
     models, selection = {}, {}
     for task in TASKS:
@@ -187,4 +193,53 @@ def run(cfg: Config, results: Path) -> dict[str, Any]:
     pd.DataFrame(per_class).to_csv(results / "encoder_heads_per_class.csv", index=False)
     pd.concat(gold_preds).to_csv(results / "encoder_heads_gold_predictions.csv", index=False)
     (results / "encoder_heads.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
+def run_synthetic(cfg: Config, results: Path) -> dict[str, Any]:
+    """D52: does synthetic Indian-language training data help? For each encoder in
+    ``synthetic_encoders``, train the main run with and without the synthetic messages
+    (same C grid, same public dev set) and score both on every test set. The gold set is
+    only scored, never used to choose anything."""
+    import joblib
+
+    from crisislink.data.synthetic import load as load_synthetic
+
+    hc = cfg.app.encoder_heads
+    if hc is None:
+        raise ValueError("configs/default.yaml has no 'encoder_heads' section")
+    categories = cfg.label_mapping.categories
+    seed = cfg.app.seed
+    public, _ = drop_exact_retweets(load_public(cfg))
+    sets = eval_sets(cfg, public)
+    syn = load_synthetic(cfg)
+    syn["clean"] = syn["text"].map(clean_text)
+    syn["split"] = "train"
+    corpus = pd.concat(
+        [public[["id", "clean"]], syn[["id", "clean"]]] + [s.frame[["id", "clean"]] for s in sets],
+        ignore_index=True,
+    ).drop_duplicates("id")
+    base = hc.runs[hc.main_run]
+    rows, report = [], {"synthetic_rows": len(syn), "by_lang": syn["lang"].value_counts().to_dict()}
+    model_dir = cfg.path("models") / "encoder_heads"
+    for key in hc.synthetic_encoders:
+        emb = Embeddings(embed_corpus(cfg, key, corpus, hc.max_length, hc.batch_size))
+        for name, run in (
+            (hc.main_run, base),
+            (f"{hc.main_run}_synth", base.model_copy(update={"synthetic": True})),
+        ):
+            models, selection = fit_run(run, public, emb, hc, categories, seed, synthetic=syn)
+            report[f"{key}/{name}"] = selection
+
+            def predict_fn(df: pd.DataFrame, models=models, emb=emb) -> dict[str, np.ndarray]:
+                x = emb(df["id"])
+                return {t: m.predict(x) for t, m in models.items()}
+
+            r_rows, _, _ = score_sets(f"{key}/{name}", predict_fn, sets, categories)
+            rows += r_rows
+            if run.synthetic:
+                joblib.dump(models, model_dir / f"{key}__{name}.joblib", compress=3)
+    results.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(results / "synthetic_training_scores.csv", index=False)
+    (results / "synthetic_training.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

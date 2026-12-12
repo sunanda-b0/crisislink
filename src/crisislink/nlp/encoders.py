@@ -114,8 +114,9 @@ def embed_corpus(
     path = cache_path(cfg, key)
     cached: dict[str, np.ndarray] = {}
     if path.is_file():
-        z = np.load(path, allow_pickle=False)
-        cached = dict(zip(z["ids"].tolist(), z["emb"], strict=True))
+        # closed before any save: Windows cannot replace a file that is still open
+        with np.load(path, allow_pickle=False) as z:
+            cached = dict(zip(z["ids"].tolist(), z["emb"], strict=True))
     todo = frame[~frame["id"].isin(cached)].drop_duplicates("id")
     if len(todo):
         enc = Encoder(key, download(cfg, key), max_length=max_length)

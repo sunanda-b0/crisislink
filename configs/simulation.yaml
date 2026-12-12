@@ -10,7 +10,7 @@ engine:
   serve_radius_km: 1.0         # a dispatch more than 1 km from the true place is wasted
   solver_seconds: 2.0          # OR-Tools time limit per re-plan inside the simulator
   urgency_encoder: minilm      # frozen encoder + logistic-regression head from Phase 3
-  urgency_run: all
+  urgency_run: all_synth     # D52: + synthetic kn/ta/hi training messages (all = without)
   depot_source: osm            # D48: real OSM fire stations / emergency hospitals nearest
   depot_amenity:               # the flood zones (locations real; crews and boats assumed)
     ndrf_team: fire_station

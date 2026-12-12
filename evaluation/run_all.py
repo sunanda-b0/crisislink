@@ -35,6 +35,7 @@ STEPS: dict[str, Step] = {
     "dataset_stats": dataset_stats.run,  # Phase 1
     "baselines": lambda cfg, results: baselines.run(cfg, results),  # Phase 2
     "encoder_heads": lambda cfg, results: encoder_heads.run(cfg, results),  # Phase 3
+    "synthetic_training": lambda cfg, results: encoder_heads.run_synthetic(cfg, results),  # D52
     "geocoding": lambda cfg, results: geocoding.run(cfg, results),  # Phase 4
     "dedup": lambda cfg, results: dedup.run(cfg, results),  # Phase 4
     "simulation": lambda cfg, results: simulation.run(cfg, results),  # Phases 7 and 9

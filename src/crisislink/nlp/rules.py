@@ -49,6 +49,23 @@ VULNERABLE_KN = ("ಅಜ್ಜಿ", "ಅಜ್ಜ", "ತಾತ", "ಮಕ್ಕ�
 VULNERABLE_LATIN = ("ajji", "ajja", "thatha", "makkalu", "magu", "baby", "babies", "child",
                     "children", "kids", "kid", "pregnant", "pregnancy", "elderly", "disabled",
                     "wheelchair", "deaf", "blind", "bedridden", "infant")  # fmt: skip
+# plain English label of a VULNERABLE word, for the dashboard (D53); first prefix wins
+VULNERABLE_LABELS = (
+    ("children", ("ಮಕ್ಕಳ", "ಮಗು", "makkal", "magu", "baby", "babies", "child", "kid", "infant")),
+    ("elderly", ("ಅಜ್ಜ", "ತಾತ", "ವಯಸ್ಸಾದ", "ವೃದ್ಧ", "ಮುದುಕ", "ajj", "thatha", "elderly", "aged")),
+    ("pregnant", ("ಗರ್ಭಿಣಿ", "pregnan")),
+    ("disabled", ("ಕಿವುಡ", "ಅಂಗವಿಕಲ", "disabled", "wheelchair", "deaf", "blind", "bedridden")),
+)
+
+
+def vulnerable_label(word: str) -> str:
+    w = word.lower()
+    for label, prefixes in VULNERABLE_LABELS:
+        if w.startswith(prefixes):
+            return label
+    return "elderly" if any(c.isdigit() for c in w) else w  # "75 years": an age of 60+
+
+
 NEED_KN = ("ಊಟ", "ಮಾತ್ರೆ", "ಔಷಧ", "ಡಾಕ್ಟರ್", "ಆಂಬುಲೆನ್ಸ್", "ದೋಣಿ", "ಹಾಲು", "ಆಹಾರ")
 NEED_LATIN = ("food", "oota", "medicine", "medicines", "tablets", "insulin", "inhaler", "doctor",
               "ambulance", "boat", "boats", "shelter", "generator", "oxygen", "dialysis", "milk",

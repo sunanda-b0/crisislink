@@ -38,6 +38,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 from crisislink.common.privacy import mask_text
+from crisislink.nlp.rules import vulnerable_label
 from crisislink.priority.score import explain
 from crisislink.simulator.engine import Simulation
 
@@ -119,7 +120,21 @@ class Session:
         if team is None:
             planned = [e for e in sim.events if e[1] == inc.id]
             team = planned[0][2] if planned else None
+        eta = arrival
+        if eta is None:  # planned, not yet arrived: when the team is due
+            planned = [e[0] for e in sim.events if e[1] == inc.id]
+            eta = min(planned) if planned else None
         cats = Counter(f.loc[inc.members, "category_pred"])
+        places = [p for p in f.loc[inc.members, "place"] if isinstance(p, str) and p]
+        vulnerable = sorted(
+            {
+                vulnerable_label(e.text)
+                for ents in (f.loc[inc.members, "entities"] if "entities" in f else [])
+                if isinstance(ents, list)
+                for e in ents
+                if e.type == "VULNERABLE"
+            }
+        )
         return {
             "id": inc.id,
             "point": self.point(inc.point),
@@ -134,6 +149,12 @@ class Session:
             "explain": explain(pr),
             "team": team,
             "arrival": round(arrival, 1) if arrival is not None else None,
+            "eta": round(eta, 1) if eta is not None else None,  # D53: plain-language view
+            "place": Counter(places).most_common(1)[0][0] if places else "",
+            "vulnerable": vulnerable,
+            "waiting": round(
+                max(0.0, (arrival if arrival is not None else sim.now) - inc.first_minute), 1
+            ),
             "messages": [
                 {
                     "id": f.at[m, "message_id"],
@@ -156,6 +177,7 @@ class Session:
             "text": mask_text(str(f.at[m, "text"])),
             "place": f.at[m, "place"],
             "p_actionable": round(float(f.at[m, self.sim.ucol]), 3),
+            "lang": f.at[m, "lang_detected"] if "lang_detected" in f else "",
         }
 
     def team_view(self, t) -> dict[str, Any]:
@@ -212,6 +234,7 @@ class Session:
             )[:30],
             "review_total": len(sim.below_threshold),
             "live": self.live,
+            "started_at": self.started if self.live else None,  # epoch s: minute 0 of the clock
             "city": self.city_view(),
             "teams": [self.team_view(t) for t in sim.teams],
         }

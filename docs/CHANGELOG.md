@@ -676,3 +676,47 @@ not used for conclusions.
 | P8-7 | No labelled Tamil or Assamese test data: Chennai and Guwahati were only smoke-tested with a few messages written by the developer, which are not test data. In that check the urgency classifier scored the Tamil and Assamese requests 0.02 and 0.10, so they went to the human review list rather than becoming incidents; the English ones became incidents. Places were found in all three scripts. | The encoder heads were trained mostly on English with few Indian-language rows. Needs real Tamil and Assamese messages to measure and fix. |
 | P8-8 | Rule entities (people counts, number words, vulnerability words) are English and Kannada only; Telegram replies are English only outside Karnataka. | Needs reviewed translations. |
 | P8-9 | Guwahati's OSM map is sparse (394 place names; Bharalu river and Deepor Beel unnamed), so geocoding and zones there are weaker than in Bengaluru. | Map data limit; the zones name what they stand for. |
+
+## Synthetic training data and a dashboard for rescue teams (2026-12-12)
+
+### Built
+- `crisislink/data/synthetic.py`: 2,860 synthetic **training** messages in Kannada script,
+  Kannada in English letters, Tamil and Hindi (`data/synthetic/train_messages.csv`, generated
+  with a fixed seed, not committed). Slot templates (place, number of people, need) with real
+  OSM area names of Bengaluru and Chennai. 1,797 are requests, 1,063 are look-alike
+  non-requests (road and power reports, rescue-done reports, relief offers, warnings, deaths
+  reported, "we are safe", prayers, complaints). The templates were written by an AI assistant
+  without reading the gold messages or their cards; a test checks that no text is shared.
+- `run_all.py --only synthetic_training`: the main MiniLM run trained with and without the
+  synthetic rows (same C grid, C chosen on the public dev set), scored on every test set.
+- The dashboard was redesigned for control-room staff: priority labels (URGENT / HIGH / NORMAL)
+  instead of bare scores; each request reads need · people · place · who is vulnerable
+  (children, elderly, pregnant, disabled) · a status sentence ("Boat 2 on the way · arrives
+  10:42"); tabs To check / On the way / Teams / Review / Done; "Why this priority" in plain
+  words; a map legend; a "How to use this screen" panel; wall-clock times in live mode.
+- Fixed: the embedding cache was replaced while still open, which fails on Windows when new
+  messages are added to an existing cache.
+
+### Results (MiniLM, actionable; synthetic rows used for training only)
+| Test set | Recall before → after | Precision before → after | Macro-F1 before → after |
+|---|---|---|---|
+| Kannada gold (61 human-written) | 0.47 → 0.94 (95% CI 0.87–1.00) | 0.96 → 0.80 | 0.56 → 0.58 |
+| Public test (English, 19,604) | 0.83 → 0.80 | 0.31 → 0.32 | 0.70 → 0.70 |
+| Multilingual test (1,248; no Kannada/Tamil/Hindi) | 0.08 → 0.65 | 0.41 → 0.54 | 0.47 → 0.69 |
+
+Kannada category macro-F1 0.30 → 0.35. The gain on Kannada is mostly more requests caught:
+11 of the 14 Kannada non-requests are now flagged too, so the model leans towards "request"
+for Kannada text. A person confirms every request before dispatch, so a false alarm costs a
+click while a miss can cost a rescue.
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D52 | The dashboard and simulator use `minilm__all_synth` (urgency_run: all_synth). Rule fixed before the run: adopt if Kannada gold recall rises and public-test macro-F1 falls by at most 0.01. Both held (+0.47 recall, +0.008 macro-F1). | The public training data is almost all English; synthetic Indian-language requests and look-alikes teach the model what a request looks like in those languages. Synthetic data is used for training only (the user's rule); every test set is real. |
+| D53 | Dashboard words follow what a coordinator needs, not model internals: levels instead of scores, the next action first, plain status sentences. Vulnerable words are shown as English labels. | The user asked for a dashboard rescue teams understand at a glance. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P8-10 | Tamil and Hindi gains are not measured: there is no real Tamil or Hindi test data. The multilingual test (Haitian Creole, French, …) improved although none of its languages is in the synthetic set, which suggests the model now treats non-English text as a request more readily. | Collect real Tamil/Hindi messages as test data. |
+| P8-11 | The Phase 9 simulation tables used the `all` model; with `all_synth` they must be rerun (together with P8-4). | Pending, after the encoder comparison finishes. |
