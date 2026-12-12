@@ -1,6 +1,6 @@
 """Road graph, flood zones and travel times (spec Layer 6, Phase 6).
 
-Data: OpenStreetMap roads and water bodies for the operating area, from Overpass
+Data: OpenStreetMap roads (service roads left out) and water bodies for Bengaluru, from Overpass
 (``fetch-roads``), (c) OpenStreetMap contributors, ODbL 1.0. OSMnx is not used: its
 compiled dependencies are blocked on this laptop (Smart App Control), and a plain
 networkx graph is enough here.
@@ -33,11 +33,12 @@ from crisislink.common.logging_setup import get_logger
 
 log = get_logger(__name__)
 
-ROADS_BBOX = (12.87, 77.62, 13.02, 77.79)  # south, west, north, east: the operating area
+ROADS_BBOX = (12.80, 77.45, 13.15, 77.82)  # south, west, north, east: all of Bengaluru (D46)
+ROADS_FILE = "bengaluru_roads.json"
 _B = "({},{},{},{})".format(*ROADS_BBOX)
 DRIVABLE = (
     "motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|"
-    "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|service"
+    "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link"
 )
 ROADS_QUERY = f"""[out:json][timeout:300];
 (
@@ -61,6 +62,22 @@ def haversine_km(lat1, lon1, lat2, lon2):
         + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
     )
     return 2 * EARTH_KM * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+
+
+SERVICES_FILE = "bengaluru_services.json"
+SERVICES_QUERY = f"""[out:json][timeout:180];
+(
+  nwr["amenity"~"^(fire_station|hospital)$"]{_B};
+  nwr["emergency"="ambulance_station"]{_B};
+);
+out center tags;"""
+
+
+def fetch_services(out: Path) -> Path:
+    """Fire stations, hospitals and ambulance stations (team bases, D48)."""
+    from crisislink.geocoding.gazetteer import fetch_osm
+
+    return fetch_osm(out, query=SERVICES_QUERY)
 
 
 def fetch_roads(out: Path) -> Path:
@@ -304,3 +321,25 @@ class TravelTimes:
         km[:, bad] = np.inf
         np.fill_diagonal(km, 0)
         return km / speed_kmph * 60
+
+    def row_km(self, lat: float, lon: float, others_lat, others_lon, boats: bool) -> np.ndarray:
+        """Road km from one new point to each of ``others`` (inf = unreachable). Used to grow
+        the point table one live message at a time: one Dijkstra instead of a full matrix."""
+        from scipy.sparse.csgraph import dijkstra
+
+        o_lat, o_lon = np.asarray(others_lat, float), np.asarray(others_lon, float)
+        node, snap = self.snap(np.array([lat]), np.array([lon]), boats)
+        o_node, o_snap = self.snap(o_lat, o_lon, boats)
+        dist = dijkstra(self._csr[boats], directed=False, indices=int(node[0]))
+        km = dist[o_node] + snap[0] + o_snap
+        bad_o = o_snap > self.max_snap_km
+        bad_new = bool(snap[0] > self.max_snap_km)
+        if not boats and self.zones is not None:
+            from shapely import contains_xy
+
+            bad_o |= contains_xy(self.zones, o_lon, o_lat)
+            bad_new |= bool(contains_xy(self.zones, np.array([lon]), np.array([lat]))[0])
+        km[bad_o] = np.inf
+        if bad_new:
+            km[:] = np.inf
+        return km

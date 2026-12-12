@@ -37,7 +37,7 @@ NO_LIMIT = 1e9
 
 def gold_frame(cfg: Config) -> pd.DataFrame:
     """Gold messages with truth incident, geocoded point and arrival minute."""
-    from crisislink.geocoding.gazetteer import build_gazetteer
+    from crisislink.geocoding.gazetteer import build_gazetteer, places_file
     from crisislink.geocoding.geocoder import Geocoder
     from crisislink.nlp.rules import extract, load_aliases
 
@@ -48,7 +48,7 @@ def gold_frame(cfg: Config) -> pd.DataFrame:
     msgs = msgs.merge(cards[["card_id", "minute", "minute_b", "near_of"]], on="card_id")
     msgs["minute"] = np.where(msgs["role"] == "B", msgs["minute_b"], msgs["minute"]).astype(float)
 
-    raw = sorted((data / "raw" / "osm").glob("*.json"))
+    raw = [places_file(data)]
     aliases_path = data / "gazetteer" / "aliases.csv"
     geo = Geocoder(build_gazetteer(raw, aliases_path))
     rule_aliases = load_aliases(aliases_path)

@@ -1,7 +1,7 @@
 {
   "messages": 61,
   "incidents": 53,
-  "messages_without_place": 5,
+  "messages_without_place": 2,
   "config": {
     "thresholds": {
       "text": 0.4,
@@ -9,7 +9,7 @@
       "minutes": 60.0
     },
     "pairs_in_gold": 4,
-    "wrongly_merged": 0
+    "wrongly_merged": 1
   },
   "minilm_cv_chosen": [
     {
@@ -40,7 +40,7 @@
       "minutes": 60.0
     },
     "pairs_in_gold": 4,
-    "wrongly_merged": 0
+    "wrongly_merged": 1
   },
   "labse_cv_chosen": [
     {
@@ -66,12 +66,12 @@
   ],
   "labse_in_sample_best": {
     "thresholds": {
-      "text": 0.6,
+      "text": 0.3,
       "km": 0.3,
       "minutes": 60.0
     },
     "pairs_in_gold": 4,
-    "wrongly_merged": 0
+    "wrongly_merged": 2
   },
   "tfidf_char_cv_chosen": [
     {
@@ -102,7 +102,7 @@
       "minutes": 60.0
     },
     "pairs_in_gold": 4,
-    "wrongly_merged": 0
+    "wrongly_merged": 1
   },
   "cosine": {
     "minilm": {
@@ -191,38 +191,38 @@
     },
     {
       "setting": "labse_in_sample_best",
-      "pair_precision": 1.0,
-      "pair_recall": 0.5,
-      "pair_f1": 0.667,
-      "bcubed_precision": 1.0,
-      "bcubed_recall": 0.934,
-      "bcubed_f1": 0.966,
-      "tp": 4,
-      "fp": 0,
-      "fn": 4
+      "pair_precision": 0.571,
+      "pair_recall": 1.0,
+      "pair_f1": 0.727,
+      "bcubed_precision": 0.923,
+      "bcubed_recall": 1.0,
+      "bcubed_f1": 0.96,
+      "tp": 8,
+      "fp": 6,
+      "fn": 0
     },
     {
       "setting": "tfidf_char_cv",
       "pair_precision": 0.333,
       "pair_recall": 0.25,
       "pair_f1": 0.286,
-      "bcubed_precision": 0.973,
+      "bcubed_precision": 0.964,
       "bcubed_recall": 0.902,
-      "bcubed_f1": 0.936,
+      "bcubed_f1": 0.932,
       "tp": 2,
       "fp": 4,
       "fn": 6
     },
     {
       "setting": "tfidf_char_in_sample_best",
-      "pair_precision": 1.0,
+      "pair_precision": 0.667,
       "pair_recall": 0.25,
-      "pair_f1": 0.4,
-      "bcubed_precision": 1.0,
+      "pair_f1": 0.364,
+      "bcubed_precision": 0.984,
       "bcubed_recall": 0.902,
-      "bcubed_f1": 0.948,
+      "bcubed_f1": 0.941,
       "tp": 2,
-      "fp": 0,
+      "fp": 1,
       "fn": 6
     },
     {
@@ -242,11 +242,11 @@
       "pair_precision": 0.0,
       "pair_recall": 0.0,
       "pair_f1": 0.0,
-      "bcubed_precision": 0.721,
+      "bcubed_precision": 0.705,
       "bcubed_recall": 0.869,
-      "bcubed_f1": 0.788,
+      "bcubed_f1": 0.778,
       "tp": 0,
-      "fp": 137,
+      "fp": 154,
       "fn": 8
     }
   ]

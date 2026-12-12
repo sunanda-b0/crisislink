@@ -1,8 +1,8 @@
 {
   "gazetteer": {
-    "names": 10010,
-    "places": 6782,
-    "kannada_names": 2756
+    "names": 17342,
+    "places": 11469,
+    "kannada_names": 5118
   },
   "messages_without_card_place": 4,
   "truth_not_in_gazetteer": [],
@@ -140,6 +140,52 @@
         "resolved": 4,
         "within_500m": 1.0,
         "within_1km": 1.0,
+        "median_error_km": 0.0
+      }
+    }
+  },
+  "scan_mentions": {
+    "all": {
+      "messages": 57,
+      "resolved": 53,
+      "within_500m": 0.912,
+      "within_1km": 0.912,
+      "median_error_km": 0.0
+    },
+    "with_place_mention": {
+      "messages": 53,
+      "resolved": 53,
+      "within_500m": 0.981,
+      "within_1km": 0.981,
+      "median_error_km": 0.0
+    },
+    "actionable": {
+      "messages": 47,
+      "resolved": 44,
+      "within_500m": 0.915,
+      "within_1km": 0.915,
+      "median_error_km": 0.0
+    },
+    "by_script": {
+      "kannada_english_mix": {
+        "messages": 37,
+        "resolved": 34,
+        "within_500m": 0.892,
+        "within_1km": 0.892,
+        "median_error_km": 0.0
+      },
+      "kannada_latin": {
+        "messages": 16,
+        "resolved": 16,
+        "within_500m": 1.0,
+        "within_1km": 1.0,
+        "median_error_km": 0.0
+      },
+      "kannada_script": {
+        "messages": 4,
+        "resolved": 3,
+        "within_500m": 0.75,
+        "within_1km": 0.75,
         "median_error_km": 0.0
       }
     }

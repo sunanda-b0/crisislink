@@ -95,11 +95,11 @@ def template_message(card: pd.Series, lang: int, rng: np.random.Generator) -> st
 def truth_cards(cfg: Config) -> pd.DataFrame:
     """Cards with their true point (NaN when the card names no findable place)."""
     from crisislink.geocoding.evaluate import place_point
-    from crisislink.geocoding.gazetteer import build_gazetteer
+    from crisislink.geocoding.gazetteer import build_gazetteer, places_file
 
     data = cfg.path("data")
     cards = pd.read_csv(data / "gold" / "scenario_cards.csv", dtype=str, keep_default_na=False)
-    raw = sorted((data / "raw" / "osm").glob("east_bengaluru*.json"))
+    raw = [places_file(data)]
     gz = build_gazetteer(raw, data / "gazetteer" / "aliases.csv")
     aliases = pd.read_csv(data / "gazetteer" / "aliases.csv", dtype=str, keep_default_na=False)
     pts = []

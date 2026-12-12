@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from crisislink.common.config import Config
-from crisislink.geocoding.gazetteer import build_gazetteer
+from crisislink.geocoding.gazetteer import build_gazetteer, common_words, places_file
 from crisislink.geocoding.geocoder import KIND_WORDS, Geocoder, km, prefer_area
 from crisislink.nlp.rules import extract, load_aliases
 
@@ -56,14 +56,14 @@ def summarise(df: pd.DataFrame) -> dict[str, Any]:
 
 def run(cfg: Config, results: Path) -> dict[str, Any]:
     data = cfg.path("data")
-    raw = sorted((data / "raw" / "osm").glob("*.json"))
+    raw = [places_file(data)]
     if not raw:
         raise FileNotFoundError("no OSM extract: run `python -m crisislink fetch-gazetteer`")
     aliases_path = data / "gazetteer" / "aliases.csv"
     gz = build_gazetteer(raw, aliases_path)
     gz.to_parquet(data / "gazetteer" / "gazetteer.parquet", index=False)
     aliases = pd.read_csv(aliases_path, dtype=str, keep_default_na=False)
-    geo = Geocoder(gz)
+    geo = Geocoder(gz, common_words=common_words(data))
     # Ablation: OSM names only. aliases.csv was partly written after reading the gold
     # messages (P4-1), so the score with aliases is optimistic.
     geo_osm = Geocoder(build_gazetteer(raw, None))
@@ -87,6 +87,8 @@ def run(cfg: Config, results: Path) -> dict[str, Any]:
             ("gold_mentions", list(gold_m), geo),
             ("rule_mentions", rule_m, geo),
             ("gold_mentions_osm_only", list(gold_m), geo_osm),
+            # D47: place names found by scanning the text for any gazetteer name
+            ("scan_mentions", geo.find_mentions(r.text), geo),
         )
         for source, mentions, g in runs:
             m = g.geocode(mentions)

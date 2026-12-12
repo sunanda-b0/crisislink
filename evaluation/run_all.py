@@ -38,6 +38,7 @@ STEPS: dict[str, Step] = {
     "geocoding": lambda cfg, results: geocoding.run(cfg, results),  # Phase 4
     "dedup": lambda cfg, results: dedup.run(cfg, results),  # Phase 4
     "simulation": lambda cfg, results: simulation.run(cfg, results),  # Phases 7 and 9
+    "priority_sensitivity": lambda cfg, results: simulation.sensitivity(cfg, results),  # Phase 9
 }
 
 

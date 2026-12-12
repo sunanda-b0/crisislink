@@ -376,6 +376,10 @@ class EngineConfig(_Strict):
     urgency_encoder: str = "minilm"
     urgency_run: str = "all"
     depots: dict[str, list[str]] = Field(default_factory=dict)  # road teams: place names
+    # D48: "osm" puts road teams at real OpenStreetMap services (fire stations, emergency
+    # hospitals) nearest the flood zones; "places" uses the named places in ``depots``.
+    depot_source: Literal["places", "osm"] = "places"
+    depot_amenity: dict[str, str] = Field(default_factory=dict)  # vehicle type -> amenity
     boat_staging: int = Field(default=3, ge=1)  # boats start at the edge of the largest zones
 
 

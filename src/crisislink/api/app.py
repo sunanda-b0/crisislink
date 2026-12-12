@@ -1,7 +1,14 @@
 """FastAPI service behind the command dashboard (spec Layer 7, Phase 8).
 
-One in-memory session replays a scenario through the whole pipeline (NLP, geocoding,
-dedup, priority, OR-Tools allocation) with a clock the dashboard advances. Officials
+One in-memory session runs the whole pipeline (NLP, geocoding, dedup, priority, OR-Tools
+allocation) in one of two modes:
+
+- ``replay``: a prepared scenario, with a clock the dashboard advances;
+- ``live``: starts empty, the clock follows real time, and messages arrive through
+  ``POST /api/messages`` (dashboard box, other apps) or the Telegram bot
+  (``crisislink.ingestion.telegram``). A message the classifier does not flag is not
+  dropped: it waits in a review list, where a person can turn it into an incident.
+ Officials
 verify, reject or edit each incident before a team can be sent
 (``require_verification``). Every correction is appended to
 ``data/feedback/corrections.csv`` as a new labelled example (the spec's feedback loop);
@@ -14,15 +21,19 @@ Phone numbers in message text are masked before they leave the server.
 from __future__ import annotations
 
 import csv
+import itertools
 import json
+import math
 import threading
+import time
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 from pydantic import BaseModel, Field
 
 from crisislink.common.privacy import mask_text
@@ -30,7 +41,9 @@ from crisislink.priority.score import explain
 from crisislink.simulator.engine import Simulation
 
 FRONTEND = Path(__file__).resolve().parents[3] / "frontend"
-FEEDBACK_FIELDS = ["time_utc", "message_id", "text", "action", "actionable", "category", "people"]
+FEEDBACK_FIELDS = [
+    "time_utc", "message_id", "text", "action", "actionable", "category", "people", "place",
+]  # fmt: skip
 
 
 @dataclass
@@ -39,6 +52,55 @@ class Session:
     flood_zones: dict[str, Any]
     feedback_path: Path
     lock: threading.Lock
+    pipeline: Any = None  # simulator.pipeline.Pipeline; needed for live messages
+    tt: Any = None  # allocation.roads.TravelTimes; needed for live messages
+    live: bool = False
+    started: float = 0.0  # time.time() when the live clock started
+    _ids: Any = None
+    base_names: dict[str, str] = field(default_factory=dict)  # team id -> base (D48)
+
+    def replan_now(self) -> None:
+        """A person changed what may be dispatched: plan at the next tick, not in 10 min."""
+        self.sim._last_plan = -math.inf
+        self.tick()
+
+    def live_minute(self) -> float:
+        return (time.time() - self.started) / 60.0
+
+    def tick(self) -> None:
+        """Live mode: move the simulation clock to real time."""
+        if self.live:
+            self.sim.advance(self.live_minute())
+
+    def add_message(
+        self,
+        text: str,
+        source: str = "api",
+        lat: float | None = None,
+        lon: float | None = None,
+    ) -> dict[str, Any]:
+        """Run one new message through the pipeline and into the incident list.
+        ``lat``/``lon`` (e.g. a Telegram location pin) override the geocoder."""
+        if self.pipeline is None or self.tt is None:
+            raise RuntimeError("this session cannot take live messages")
+        if self._ids is None:
+            self._ids = itertools.count(1)
+        mid = f"{source}-{next(self._ids)}"
+        msgs = pd.DataFrame({"message_id": [mid], "text": [text]})
+        proc = self.pipeline.process(msgs)  # outside the lock would race on the encoder
+        row = proc.frame.assign(card_id="", origin=source)
+        if lat is not None and lon is not None:
+            row = row.assign(lat=float(lat), lon=float(lon), place="shared location")
+        self.tick()
+        idx = self.sim.add_message(row, proc.emb, self.tt)
+        inc_id = int(self.sim.msg_incident[idx])
+        return {
+            "message_id": mid,
+            "incident": inc_id if inc_id >= 0 else None,
+            "p_actionable": round(float(row[self.sim.ucol].iloc[0]), 3),
+            "place": row["place"].iloc[0],
+            "needs_review": inc_id < 0,
+        }
 
     # -- views -------------------------------------------------------------------------
 
@@ -83,6 +145,17 @@ class Session:
             ],
         }
 
+    def message_view(self, m: int) -> dict[str, Any]:
+        f = self.sim.f
+        return {
+            "index": int(m),
+            "id": f.at[m, "message_id"],
+            "minute": round(float(f.at[m, "minute"]), 1),
+            "text": mask_text(str(f.at[m, "text"])),
+            "place": f.at[m, "place"],
+            "p_actionable": round(float(f.at[m, self.sim.ucol]), 3),
+        }
+
     def team_view(self, t) -> dict[str, Any]:
         trip = t.log[-1] if t.log and t.log[-1]["free_at"] > self.sim.now else None
         route = []
@@ -94,6 +167,7 @@ class Session:
             "id": t.id,
             "type": t.type,
             "base": self.point(t.home),
+            "base_name": self.base_names.get(t.id, ""),
             "busy": trip is not None,
             "free_at": round(t.free_at, 1),
             "route": route,
@@ -123,6 +197,13 @@ class Session:
                 "teams": len(sim.teams),
             },
             "incidents": sorted(incs, key=lambda i: -i["priority"]),
+            # messages the classifier did not flag, most request-like first (top 30)
+            "review": sorted(
+                (self.message_view(m) for m in sim.below_threshold),
+                key=lambda v: -v["p_actionable"],
+            )[:30],
+            "review_total": len(sim.below_threshold),
+            "live": self.live,
             "teams": [self.team_view(t) for t in sim.teams],
         }
 
@@ -141,7 +222,7 @@ class Session:
                     "message_id": self.sim.f.at[m, "message_id"],
                     "text": self.sim.f.at[m, "text"],
                     "action": action,
-                    **{k: labels.get(k, "") for k in ("actionable", "category", "people")},
+                    **{k: labels.get(k, "") for k in ("actionable", "category", "people", "place")},
                 })  # fmt: skip
 
 
@@ -152,6 +233,14 @@ class StepRequest(BaseModel):
 class EditRequest(BaseModel):
     people: int | None = Field(default=None, ge=1, le=10_000)
     category: str | None = None
+    place: str | None = Field(default=None, max_length=200)  # typed by the operator
+
+
+class MessageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    source: str = Field(default="api", pattern=r"^[a-z_]{1,20}$")
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
 
 
 def create_app(session: Session):
@@ -161,6 +250,16 @@ def create_app(session: Session):
 
     app = FastAPI(title="CrisisLink", version="0.1")
 
+    if session.live:
+
+        def clock() -> None:  # keeps dispatch going between dashboard refreshes
+            while True:
+                time.sleep(5)
+                with session.lock:
+                    session.tick()
+
+        threading.Thread(target=clock, name="clock", daemon=True).start()
+
     def incident(iid: int):
         if not 0 <= iid < len(session.sim.incidents):
             raise HTTPException(404, f"no incident {iid}")
@@ -169,7 +268,26 @@ def create_app(session: Session):
     @app.get("/api/state")
     def state() -> dict[str, Any]:
         with session.lock:
+            session.tick()
             return session.state()
+
+    @app.post("/api/messages")
+    def new_message(req: MessageRequest) -> dict[str, Any]:
+        if session.pipeline is None:
+            raise HTTPException(409, "this session does not take new messages")
+        with session.lock:
+            return session.add_message(req.text, req.source, req.lat, req.lon)
+
+    @app.post("/api/review/{index}/promote")
+    def promote(index: int) -> dict[str, Any]:
+        with session.lock:
+            if index not in session.sim.below_threshold:
+                raise HTTPException(404, f"message {index} is not waiting for review")
+            session.sim.ingest(index, force=True)
+            inc = session.sim.incidents[int(session.sim.msg_incident[index])]
+            session.feedback(inc, "promote", actionable="true")
+            session.replan_now()
+            return session.incident_view(inc)
 
     @app.get("/api/flood-zones")
     def flood_zones() -> dict[str, Any]:
@@ -177,6 +295,8 @@ def create_app(session: Session):
 
     @app.post("/api/step")
     def step(req: StepRequest) -> dict[str, Any]:
+        if session.live:
+            raise HTTPException(409, "live mode: the clock follows real time")
         with session.lock:
             session.sim.advance(session.sim.now + req.minutes)
             return session.state()
@@ -187,6 +307,7 @@ def create_app(session: Session):
             inc = incident(iid)
             inc.verified = True
             session.feedback(inc, "verify", actionable="true")
+            session.replan_now()
             return session.incident_view(inc)
 
     @app.post("/api/incidents/{iid}/reject")
@@ -207,10 +328,18 @@ def create_app(session: Session):
             raise HTTPException(422, f"category must be one of {cats}")
         with session.lock:
             inc = incident(iid)
+            if req.place:
+                if session.pipeline is None or session.tt is None:
+                    raise HTTPException(409, "this session cannot geocode")
+                m = session.pipeline.geo.resolve(req.place)
+                if m is None:
+                    raise HTTPException(422, f"place {req.place!r} not found in the gazetteer")
+                session.sim.set_place(inc, m.lat, m.lon, session.tt)
             if req.people is not None:
                 inc.people_override = req.people
             session.feedback(inc, "edit", actionable="true", category=req.category or "",
-                             people=req.people or "")  # fmt: skip
+                             people=req.people or "", place=req.place or "")  # fmt: skip
+            session.replan_now()
             return session.incident_view(inc)
 
     @app.post("/api/verify-all")
@@ -220,6 +349,7 @@ def create_app(session: Session):
             for inc in todo:
                 inc.verified = True
                 session.feedback(inc, "verify", actionable="true")
+            session.replan_now()
             return {"verified": len(todo)}
 
     if FRONTEND.is_dir():
@@ -233,23 +363,40 @@ def create_app(session: Session):
 
 
 def build_session(
-    cfg, scenario: str = "bengaluru_small", policy: str = "optimised", verify: bool = True
+    cfg,
+    scenario: str = "bengaluru_small",
+    policy: str = "optimised",
+    verify: bool = True,
+    live: bool = False,
 ) -> Session:
-    """Heavy: loads models, the road graph and runs the pipeline on the whole scenario."""
+    """Heavy: loads models and the road graph. Replay: runs the pipeline on the whole
+    scenario first. Live: starts with no messages and the scenario's team mix."""
     from crisislink.simulator.engine import build_world
     from crisislink.simulator.pipeline import Pipeline
     from crisislink.simulator.run import road_world, team_bases
-    from crisislink.simulator.scenario import build
+    from crisislink.simulator.scenario import Scenario, build
 
     sc_cfg = cfg.simulation.scenarios[scenario]
     tt, zones = road_world(cfg)
     pipe = Pipeline(cfg)
-    bases = team_bases(cfg, tt, zones, pipe.geo)
-    sc = build(cfg, sc_cfg)
-    proc = pipe.process(sc.messages)
-    world, base_idx, msg_point = build_world(cfg, proc.frame, tt, bases)
-    sim = Simulation(cfg, sc, proc.frame, proc.emb, world, base_idx, msg_point, sc_cfg.teams,
+    bases = team_bases(cfg, tt, zones, pipe.geo, sc_cfg.teams)
+    if live:
+        empty = pd.DataFrame({"message_id": pd.Series(dtype=str), "text": pd.Series(dtype=str)})
+        proc = pipe.process(empty)
+        frame = proc.frame.assign(card_id="", origin="", minute=0.0)
+        emb = np.zeros((0, 0), dtype=np.float32)
+        sc = Scenario(cards=pd.DataFrame(columns=["card_id"]), messages=frame)
+    else:
+        sc = build(cfg, sc_cfg)
+        proc = pipe.process(sc.messages)
+        frame, emb = proc.frame, proc.emb
+    world, base_idx, msg_point = build_world(cfg, frame, tt, bases)
+    sim = Simulation(cfg, sc, frame, emb, world, base_idx, msg_point, sc_cfg.teams,
                      policy, dedup=True, require_verification=verify)  # fmt: skip
     data = cfg.path("data")
     zones_json = json.loads((data / "flood_zones" / "flood_zones.geojson").read_text("utf-8"))
-    return Session(sim, zones_json, data / "feedback" / "corrections.csv", threading.Lock())
+    names = {f"{vt}{k + 1}": getattr(bases[vt][k % len(bases[vt])], "name", "")
+             for vt, n in sc_cfg.teams.items() for k in range(n)}  # fmt: skip
+    return Session(sim, zones_json, data / "feedback" / "corrections.csv", threading.Lock(),
+                   pipeline=pipe, tt=tt, live=live, started=time.time(),
+                   base_names=names)  # fmt: skip

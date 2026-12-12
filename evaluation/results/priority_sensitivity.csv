@@ -1,0 +1,11 @@
+run,weights,critical_within_target,critical_mean_response,critical_rescued,people_rescued
+optimised,default,0.281,34.01,14.333,123.0
+optimised_oracle_nlp,default,0.459,66.169,32.667,455.667
+optimised,equal,0.274,31.193,14.333,123.0
+optimised_oracle_nlp,equal,0.437,65.273,32.667,455.667
+optimised,no_vulnerability,0.267,39.97,14.333,123.0
+optimised_oracle_nlp,no_vulnerability,0.474,65.092,32.667,469.0
+optimised,no_waiting,0.267,40.908,14.333,123.0
+optimised_oracle_nlp,no_waiting,0.459,66.152,32.667,455.667
+optimised,urgency_heavy,0.267,40.908,14.333,123.0
+optimised_oracle_nlp,urgency_heavy,0.459,67.015,32.667,469.0

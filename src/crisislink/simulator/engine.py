@@ -71,6 +71,20 @@ class World:
     points_lon: np.ndarray
     km: dict[bool, np.ndarray]  # boats? -> road km between points (inf = unreachable)
 
+    def add(self, lat: float, lon: float, tt) -> int:
+        """Append a point (a live message), with road km to every existing point."""
+        n = len(self.points_lat)
+        for boats in (True, False):
+            row = tt.row_km(lat, lon, self.points_lat, self.points_lon, boats)
+            km = np.full((n + 1, n + 1), np.inf)
+            km[:n, :n] = self.km[boats]
+            km[n, :n] = km[:n, n] = row
+            km[n, n] = 0
+            self.km[boats] = km
+        self.points_lat = np.r_[self.points_lat, lat]
+        self.points_lon = np.r_[self.points_lon, lon]
+        return n
+
 
 def build_world(
     cfg: Config, frame: pd.DataFrame, tt, depots: dict[str, list[tuple[float, float]]]
@@ -80,7 +94,8 @@ def build_world(
     base_lat, base_lon, base_idx = [], [], {}
     for vt, pts in depots.items():
         base_idx[vt] = []
-        for la, lo in pts:
+        for b in pts:  # (lat, lon) or run.Base(lat, lon, name)
+            la, lo = b[0], b[1]
             base_idx[vt].append(len(base_lat))
             base_lat.append(la)
             base_lon.append(lo)
@@ -130,7 +145,9 @@ class Simulation:
         self.msg_incident = np.full(len(frame), -1)
         self.events: list[tuple[float, int, str]] = []  # (arrival, incident, team)
         self.stops: list[dict[str, Any]] = []
-        self.end = float(frame["minute"].max()) + self.eng.tail_minutes
+        last = float(frame["minute"].max()) if len(frame) else math.nan
+        self.end = last + self.eng.tail_minutes if math.isfinite(last) else math.inf  # live: open
+        self.below_threshold: list[int] = []  # messages the classifier did not flag (for review)
         self.order = self.f.sort_values("minute", kind="stable").index.to_list()
         self.now, self._tick, self._k, self._last_plan = 0.0, 0, 0, -math.inf
 
@@ -181,10 +198,15 @@ class Simulation:
 
     # -- per tick ----------------------------------------------------------------------
 
-    def ingest(self, idx: int) -> None:
+    def ingest(self, idx: int, force: bool = False) -> None:
+        """Turn message ``idx`` into a report: join a linked incident or open a new one.
+        ``force`` = a person marked it as a request although the classifier did not."""
         row = self.f.loc[idx]
-        if row[self.ucol] < self.eng.actionable_threshold:
+        if not force and row[self.ucol] < self.eng.actionable_threshold:
+            self.below_threshold.append(idx)
             return
+        if idx in self.below_threshold:
+            self.below_threshold.remove(idx)
         pt = int(self.msg_point[idx])
         if self.dedup and pt >= 0:
             prev = [j for j in np.flatnonzero(self.msg_incident >= 0) if self.msg_point[j] >= 0]
@@ -244,7 +266,8 @@ class Simulation:
             spec = self.cfg.allocation.vehicle_types[vt]
             km = self.w.km[spec.graph == "water"][np.ix_(idx, idx)]
             mins[vt] = km * 60.0 / spec.speed_kmph
-        tm = [Team(t.id, t.type, 0, 0, max(now, t.free_at), self.end + 600) for t in teams]
+        shift_end = self.end + 600 if math.isfinite(self.end) else now + 24 * 60
+        tm = [Team(t.id, t.type, 0, 0, max(now, t.free_at), shift_end) for t in teams]
         jb = [Job(str(i.id), 0, 0, self.people(i), self.priority(i, now)["score"]) for i in jobs]
         p = solve(tm, jb, now, mins, self.cfg.allocation, time_limit_s=self.eng.solver_seconds)
         by_id = {str(i.id): i for i in jobs}
@@ -254,6 +277,29 @@ class Simulation:
                 self.dispatch(t, route, now)
         for i in jobs:
             i.planned_once = True
+
+    # -- live messages (API / Telegram) ---------------------------------------------
+
+    def add_message(self, row: pd.DataFrame, emb: np.ndarray, tt) -> int:
+        """Add one processed message (a ``Pipeline.process`` row) arriving now."""
+        idx = len(self.f)
+        row = row.assign(minute=float(self.now))
+        self.f = (
+            pd.concat([self.f, row], ignore_index=True)
+            if len(self.f)
+            else row.reset_index(drop=True)
+        )
+        self.emb = np.vstack([self.emb, emb]) if len(self.emb) else np.asarray(emb)
+        lat, lon = float(row["lat"].iloc[0]), float(row["lon"].iloc[0])
+        pt = self.w.add(lat, lon, tt) if math.isfinite(lat) and math.isfinite(lon) else -1
+        self.msg_point = np.r_[self.msg_point, pt].astype(int)
+        self.msg_incident = np.r_[self.msg_incident, -1].astype(int)
+        self.ingest(idx)
+        return idx
+
+    def set_place(self, inc: Incident, lat: float, lon: float, tt) -> None:
+        """A person supplied the place of an incident (e.g. no place found in the text)."""
+        inc.point = self.w.add(lat, lon, tt)
 
     def advance(self, until: float) -> None:
         """Run ticks up to minute ``until`` (the API steps the clock with this)."""

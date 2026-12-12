@@ -241,9 +241,9 @@ def _cmd_entities_from_check() -> int:
 
 
 def _cmd_fetch_gazetteer(force: bool) -> int:
-    from crisislink.geocoding.gazetteer import fetch_osm
+    from crisislink.geocoding.gazetteer import fetch_osm, places_file
 
-    out = get_config().path("data") / "raw" / "osm" / "east_bengaluru.json"
+    out = places_file(get_config().path("data"))
     if out.exists() and not force:
         print(f"{out} exists (use --force to download again)")
         return 0
@@ -253,13 +253,25 @@ def _cmd_fetch_gazetteer(force: bool) -> int:
 
 
 def _cmd_fetch_roads(force: bool) -> int:
-    from crisislink.allocation.roads import fetch_roads
+    from crisislink.allocation.roads import ROADS_FILE, fetch_roads
 
-    out = get_config().path("data") / "raw" / "osm" / "roads_east_bengaluru.json"
+    out = get_config().path("data") / "raw" / "osm" / ROADS_FILE
     if out.exists() and not force:
         print(f"{out} exists (use --force to download again)")
         return 0
     fetch_roads(out)
+    print(f"wrote {out} (OpenStreetMap data, ODbL)")
+    return 0
+
+
+def _cmd_fetch_services(force: bool) -> int:
+    from crisislink.allocation.roads import SERVICES_FILE, fetch_services
+
+    out = get_config().path("data") / "raw" / "osm" / SERVICES_FILE
+    if out.exists() and not force:
+        print(f"{out} exists (use --force to download again)")
+        return 0
+    fetch_services(out)
     print(f"wrote {out} (OpenStreetMap data, ODbL)")
     return 0
 
@@ -273,12 +285,30 @@ def _cmd_simulate(scenario: str, seeds: list[int]) -> int:
     return 0
 
 
-def _cmd_serve(scenario: str, policy: str, host: str, port: int, no_verify: bool) -> int:
+def _cmd_serve(
+    scenario: str, policy: str, host: str, port: int, no_verify: bool, live: bool
+) -> int:
     import uvicorn
 
     from crisislink.api.app import build_session, create_app
 
-    session = build_session(get_config(), scenario, policy, verify=not no_verify)
+    cfg = get_config()
+    session = build_session(cfg, scenario, policy, verify=not no_verify, live=live)
+    if live:
+        token = cfg.env.telegram_bot_token
+        if token:
+            from crisislink.ingestion.telegram import TelegramBot
+
+            TelegramBot(session, token).start()
+            print("telegram bot: on", flush=True)
+        else:
+            print("telegram bot: off (no TELEGRAM_BOT_TOKEN in .env)", flush=True)
+    else:
+        print(
+            f"replay mode: scenario {scenario!r}, press Step/Play on the dashboard; "
+            "Telegram is off (add --live for live messages)",
+            flush=True,
+        )
     print(f"dashboard: http://{host}:{port}", flush=True)
     uvicorn.run(create_app(session), host=host, port=port, log_level="warning")
     return 0
@@ -310,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
     gaz.add_argument("--force", action="store_true", help="download even if present")
     roads = sub.add_parser("fetch-roads", help="download OSM roads and water (Overpass)")
     roads.add_argument("--force", action="store_true", help="download even if present")
+    svc = sub.add_parser("fetch-services", help="download OSM fire stations and hospitals")
+    svc.add_argument("--force", action="store_true", help="download even if present")
     sim = sub.add_parser("simulate", help="run the policies and ablations on a scenario")
     sim.add_argument("--scenario", default="bengaluru_acceptance")
     sim.add_argument("--seeds", type=int, nargs="+", default=[7, 8, 9])
@@ -321,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8000)
     srv.add_argument("--no-verify", action="store_true", help="dispatch without verification")
+    srv.add_argument("--live", action="store_true", help="live intake (API box, Telegram)")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -352,10 +385,14 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_fetch_gazetteer(args.force)
     if args.command == "fetch-roads":
         return _cmd_fetch_roads(args.force)
+    if args.command == "fetch-services":
+        return _cmd_fetch_services(args.force)
     if args.command == "simulate":
         return _cmd_simulate(args.scenario, args.seeds)
     if args.command == "serve":
-        return _cmd_serve(args.scenario, args.policy, args.host, args.port, args.no_verify)
+        return _cmd_serve(
+            args.scenario, args.policy, args.host, args.port, args.no_verify, args.live
+        )
     return _cmd_check_models()
 
 

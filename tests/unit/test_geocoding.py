@@ -34,10 +34,11 @@ def test_km() -> None:
     assert km(12.9, 77.6, 13.0, 77.6) == pytest.approx(11.1, abs=0.1)
 
 
-def osm(tmp_path: Path) -> Path:
-    def node(i, lat, lon, **tags):
-        return {"type": "node", "id": i, "lat": lat, "lon": lon, "tags": tags}
+def node(i, lat, lon, **tags):
+    return {"type": "node", "id": i, "lat": lat, "lon": lon, "tags": tags}
 
+
+def osm(tmp_path: Path) -> Path:
     els = [
         node(1, 12.93, 77.68, place="suburb", name="Bellanduru", **{"name:kn": "ಬೆಳ್ಳಂದೂರು"}),
         node(2, 12.936, 77.661, natural="water", name="Bellandur Lake",
@@ -84,3 +85,24 @@ def test_aliases_attach_by_osm_name(tmp_path: Path) -> None:
     row = gz[gz["name"] == "Bellandoor"]
     assert len(row) == 1 and row["canonical"].iloc[0] == "Bellanduru"
     assert gz[gz["name"] == "Bangalore"].empty
+
+
+def test_find_mentions_scans_free_text(tmp_path: Path) -> None:
+    """D47: a place missing from the hand-made aliases is still found in the text."""
+    els = json.loads(osm(tmp_path).read_text(encoding="utf-8"))["elements"]
+    els += [
+        node(8, 12.877, 77.545, railway="station", name="Vajarahalli",
+             **{"name:kn": "ವಾಜರಹಳ್ಳಿ"}),
+        node(9, 12.95, 77.60, highway="bus_stop", name="Central"),
+        node(10, 12.96, 77.61, highway="bus_stop", name="High School"),
+    ]  # fmt: skip
+    p = tmp_path / "osm2.json"
+    p.write_text(json.dumps({"elements": els}), encoding="utf-8")
+    geo = Geocoder(build_gazetteer([p]), common_words={"central", "high", "school", "water"})
+    assert geo.find_mentions("water in house at Vajarahalli, 3 stuck") == ["Vajarahalli"]
+    assert geo.find_mentions("ವಾಜರಹಳ್ಳಿಯಲ್ಲಿ ಮನೆಗೆ ನೀರು") == ["ವಾಜರಹಳ್ಳಿಯಲ್ಲಿ"]
+    assert geo.find_mentions("near Bellandur lake") == ["Bellandur lake"]  # longest name
+    # names made only of common words are not looked for
+    assert geo.find_mentions("stuck in the high school near central") == []
+    m = geo.geocode(geo.find_mentions("help at vajarahalli"))
+    assert m is not None and abs(m.lat - 12.877) < 1e-6

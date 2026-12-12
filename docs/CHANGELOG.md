@@ -611,3 +611,29 @@ Limits: the scenario is built from the team's own cards (P1-6), half the message
 (D39), team bases are illustrative (P6-4), the flood zones are approximate (D38), and three seeds
 give wide intervals. "People rescued" is dominated by two cards with 150 and 200 people and is
 not used for conclusions.
+
+## Phase 8 (part 2) — Live intake, city-wide coverage, real team bases (2026-12-12)
+
+### Built
+- `serve --live`: the clock follows real time and starts empty; messages come from the
+  dashboard box (`POST /api/messages`) or the Telegram bot (`crisislink.ingestion.telegram`,
+  long polling, replies in English and Kannada). Unflagged messages wait in a review list
+  ("Make incident"); an operator can set an incident's place by name. Replaces P8-2 for text.
+- Telegram: `/start` gets a welcome text, not a request; a location pin within 60 minutes of
+  the sender's last request becomes its place; pins outside the road graph are refused.
+- `fetch-services`: OSM fire stations and hospitals (22 fire stations, 114 hospitals tagged
+  `emergency=yes` in Bengaluru, 2026-12-12).
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D46 | Gazetteer and road graph cover all of Bengaluru (12.80–13.15 N, 77.45–77.82 E): 17,342 names, 529,643 road nodes. The gazetteer reads only the places file (`places_file()`), not every JSON in `data/raw/osm/`. | Alerts could only appear in east Bengaluru. The old glob let road ways overwrite named roads that share OSM ids. |
+| D47 | When the hand-made aliases find no place, the text is scanned for any gazetteer name (up to 4 words, Kannada stems with case endings). A Latin name needs one word outside the 7,921 words used in ≥ 20 public crisis messages; Kannada names only for areas and stations. A sender's GPS pin replaces a text place. | "Vajarahalli" was in the gazetteer but never extracted. False matches on 20,000 non-Bengaluru tweets: 6.4% without the word filter, 0.28% with it. Gold geocoding unchanged (96.5% within 500 m, the aliases cover it); the scan alone gives 91.2%, the fairer figure (P4-1). |
+| D48 | Road teams start at real OSM services nearest the flood zones, one per team: NDRF teams at fire stations, ambulances at hospitals tagged `emergency=yes` (`depot_source: osm`). Boats stay at the flood edge. The dashboard shows each team's base. | Replaces the illustrative bases of P6-4 with real locations. Whether a station has a crew or a boat, and team sizes and speeds, are still assumptions. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P8-4 | The Phase 9 part 1 tables used the east-Bengaluru graph and the P6-4 bases; they must be rerun with D46–D48. | Pending. |
+| P8-5 | A pin from a person reporting for someone else replaces the right place with the sender's. | A "Is this where help is needed?" confirmation would fix it. |
+| P8-6 | No live team positions: teams are assumed to follow the plan. | Needs a field app or vehicle GPS. |

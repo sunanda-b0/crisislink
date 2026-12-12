@@ -56,13 +56,26 @@ python -m crisislink fetch-data          # public datasets (Phase 1)
 python -m crisislink prepare-data
 python -m crisislink fetch-gazetteer     # OpenStreetMap place names (Overpass)
 python -m crisislink fetch-roads         # OpenStreetMap roads and water
+python -m crisislink fetch-services      # OpenStreetMap fire stations and hospitals (team bases)
 python evaluation/run_all.py             # every table in evaluation/results/ (hours on CPU)
 python -m crisislink simulate            # policies and ablations only
-python -m crisislink serve               # dashboard at http://127.0.0.1:8000
+python -m crisislink serve               # replay a scenario: dashboard at http://127.0.0.1:8000
+python -m crisislink serve --live        # live intake: message box + Telegram bot
 ```
 
 The dashboard needs `models/encoder_heads/minilm__all.joblib` (from the `encoder_heads`
 step) and internet access for map tiles and the JavaScript libraries.
+
+**Live mode and Telegram.** `serve --live` starts with an empty map and a real-time clock.
+Messages come from the dashboard's message box or a Telegram bot:
+
+1. In Telegram, ask @BotFather for a new bot (`/newbot`) and copy its token.
+2. Add `TELEGRAM_BOT_TOKEN=<token>` to `.env` (gitignored; never commit the token).
+3. Run `python -m crisislink serve --live` and wait for `telegram bot: on`.
+4. Message the bot: text first, then a location pin (📎 → Location) if you can.
+
+The bot uses long polling, so no public address is needed. Only one program may poll a bot
+at a time. Coverage is Bengaluru only: pins outside it are refused.
 
 If `Activate.ps1` is blocked, run this once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.

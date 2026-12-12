@@ -97,8 +97,19 @@ class Match:
     candidates: pd.DataFrame  # every point of the chosen kind/name, for context re-ranking
 
 
+SCAN_MAX_WORDS = 4  # longest place name looked for in free text
+SCAN_MIN_CHARS = 5  # shorter spelling keys ("hal", "ito") match too much
+SCAN_KN_LEVEL = 2  # Kannada names scanned only for areas and stations (not "ಸರ್ಕಾರಿ ಶಾಲೆ")
+
+
 class Geocoder:
-    def __init__(self, gazetteer: pd.DataFrame, min_fuzzy: float = 0.8, cluster_km: float = 1.5):
+    def __init__(
+        self,
+        gazetteer: pd.DataFrame,
+        min_fuzzy: float = 0.8,
+        cluster_km: float = 1.5,
+        common_words: set[str] | frozenset[str] = frozenset(),
+    ):
         from sklearn.feature_extraction.text import TfidfVectorizer
 
         self.gz = gazetteer.copy()
@@ -117,6 +128,53 @@ class Geocoder:
         self._kmat = self._vec.transform(self._keys)
         kn = self.gz[self.gz["stem"].str.len() >= 3]
         self._stems = sorted(set(kn["stem"]), key=len, reverse=True)
+        self._build_scan(common_words)
+
+    def _build_scan(self, common: set[str] | frozenset[str]) -> None:
+        """Names that ``find_mentions`` looks for in free text (D47). A Latin name needs one
+        word that is not common English (``common``), so the bus stops "Central" and "High
+        School" are not found in every message; Kannada names only for areas and stations."""
+        keys, stems = set(), set()
+        for name, key, script, kind, level, stem in self.gz[
+            ["name", "key", "script", "kind", "level", "stem"]
+        ].itertuples(index=False):
+            if len(key.replace(" ", "")) < SCAN_MIN_CHARS:
+                continue
+            if script == "kannada":
+                if level >= SCAN_KN_LEVEL or kind == "station":
+                    keys.add(key)
+                    if len(stem) >= 4:
+                        stems.add(stem)
+                continue
+            words = [w for w in _WORDS.findall(name.lower()) if w not in GENERIC]
+            if any(w.isalpha() and w not in common for w in words):
+                keys.add(key)
+        self._scan_keys = keys
+        self._scan_stems = sorted(stems, key=len, reverse=True)
+
+    def find_mentions(self, text: str) -> list[str]:
+        """Gazetteer place names written in ``text``, longest first at each position.
+
+        A fallback for messages where the rule extractor (hand-made aliases) finds no place:
+        any named area, station, layout or road of the loaded city can then be found."""
+        spans = [(m.start(), m.end()) for m in _WORDS.finditer(text.lower())]
+        out, i = [], 0
+        while i < len(spans):
+            if text[spans[i][0] : spans[i][1]].lower() in GENERIC:  # "near", "the": not a start
+                i += 1
+                continue
+            for n in range(min(SCAN_MAX_WORDS, len(spans) - i), 0, -1):
+                phrase = text[spans[i][0] : spans[i + n - 1][1]]
+                if spelling_key(phrase) in self._scan_keys:
+                    out.append(phrase)
+                    i += n
+                    break
+            else:
+                word = text[spans[i][0] : spans[i][1]]
+                if _is_kannada(word) and any(word.startswith(s) for s in self._scan_stems):
+                    out.append(word)  # Kannada with a case ending ("ವಾಜರಹಳ್ಳಿಯಲ್ಲಿ")
+                i += 1
+        return out
 
     # ---------------------------------------------------------------- one mention
     def candidates(self, mention: str) -> tuple[pd.DataFrame, str]:

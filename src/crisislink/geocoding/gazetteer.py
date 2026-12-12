@@ -1,7 +1,7 @@
 """Bengaluru gazetteer from OpenStreetMap (spec Layer 4, Phase 4, D34).
 
-``fetch-gazetteer`` downloads named places in east Bengaluru from the Overpass API (public
-mirrors, retried with back-off) into ``data/raw/osm/east_bengaluru.json``. ``build_gazetteer``
+``fetch-gazetteer`` downloads named places in Bengaluru from the Overpass API (public
+mirrors, retried with back-off) into ``data/raw/osm/bengaluru_places.json``. ``build_gazetteer``
 turns that into one row per (place, name variant) with coordinates and a level:
 
 - level 1, landmark: bus stops, stations, junctions, layouts, tech parks, roads;
@@ -28,7 +28,44 @@ from crisislink.common.logging_setup import get_logger
 
 log = get_logger(__name__)
 
-BBOX = (12.84, 77.58, 13.08, 77.82)  # south, west, north, east: east Bengaluru
+BBOX = (12.80, 77.45, 13.15, 77.82)  # south, west, north, east: all of Bengaluru (D46)
+PLACES_FILE = "bengaluru_places.json"
+
+
+def places_file(data: Path) -> Path:
+    """The gazetteer extract (not the roads extract, which shares OSM way ids)."""
+    return data / "raw" / "osm" / PLACES_FILE
+
+
+COMMON_FILE = "common_words.txt"
+COMMON_MIN_COUNT = 20  # a word in >= 20 public crisis messages is common, not a place
+
+
+def common_words(data: Path) -> frozenset[str]:
+    """Words frequent in the public crisis messages (D47), cached in data/interim/.
+
+    The free-text place scan skips gazetteer names made only of these ("Central", "High
+    School", "Florence" from Hurricane Florence). Built from word counts only; no message
+    text is stored."""
+    import re
+    from collections import Counter
+
+    out = data / "interim" / COMMON_FILE
+    if out.is_file():
+        return frozenset(out.read_text(encoding="utf-8").split())
+    public = data / "processed" / "public.parquet"
+    if not public.is_file():
+        log.warning("%s missing: place scan without a common-word filter", public)
+        return frozenset()
+    counts: Counter[str] = Counter()
+    for text in pd.read_parquet(public, columns=["text"])["text"]:
+        counts.update(set(re.findall(r"[a-z]+", str(text).lower())))
+    words = sorted(w for w, c in counts.items() if c >= COMMON_MIN_COUNT)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(words), encoding="utf-8")
+    return frozenset(words)
+
+
 MIRRORS = (
     "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",

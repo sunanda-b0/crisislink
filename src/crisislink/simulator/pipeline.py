@@ -29,7 +29,7 @@ class Pipeline:
     def __init__(self, cfg: Config, extra_runs: tuple[str, ...] = ()):
         import joblib
 
-        from crisislink.geocoding.gazetteer import build_gazetteer
+        from crisislink.geocoding.gazetteer import build_gazetteer, common_words, places_file
         from crisislink.geocoding.geocoder import Geocoder
         from crisislink.nlp.encoders import Encoder, download
         from crisislink.nlp.rules import load_aliases
@@ -37,8 +37,8 @@ class Pipeline:
         eng = cfg.simulation.engine
         data = cfg.path("data")
         aliases = data / "gazetteer" / "aliases.csv"
-        raw = sorted((data / "raw" / "osm").glob("east_bengaluru*.json"))
-        self.geo = Geocoder(build_gazetteer(raw, aliases))
+        raw = [places_file(data)]
+        self.geo = Geocoder(build_gazetteer(raw, aliases), common_words=common_words(data))
         self.aliases = load_aliases(aliases)
         self.urgency_key = eng.urgency_encoder
         head_dir = cfg.path("models") / "encoder_heads"
@@ -64,6 +64,13 @@ class Pipeline:
 
     def process(self, msgs: pd.DataFrame) -> Processed:
         """``msgs`` needs ``message_id`` and ``text``."""
+        if len(msgs) == 0:  # live session start: an empty frame with every column
+            cols = ["clean", "lang_detected", "p_actionable", "category_pred", "entities",
+                    "lat", "lon", "place"] + [f"p_actionable__{r}" for r in self.heads]  # fmt: skip
+            out = msgs.copy()
+            for c in cols:
+                out[c] = pd.Series(dtype=float if c.startswith(("p_", "lat", "lon")) else object)
+            return Processed(out.reset_index(drop=True), np.zeros((0, 0), np.float32), {})
         from crisislink.nlp.rules import extract
         from crisislink.preprocessing.langid import detect
 
@@ -92,8 +99,10 @@ class Pipeline:
 
         t0 = time.perf_counter()
         lat, lon, place = [], [], []
-        for es in ents:
-            m = self.geo.geocode([e.text for e in es if e.type == "LOCATION"])
+        for text, es in zip(msgs["text"], ents, strict=True):
+            mentions = [e.text for e in es if e.type == "LOCATION"]
+            # no hand-made alias in the text: look for any place name of the city (D47)
+            m = self.geo.geocode(mentions or self.geo.find_mentions(text))
             lat.append(m.lat if m else np.nan)
             lon.append(m.lon if m else np.nan)
             place.append(m.name if m else "")
