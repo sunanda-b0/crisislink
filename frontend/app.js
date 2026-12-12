@@ -162,6 +162,31 @@ function Review({ items, total, onPromote }) {
       </div>`)}`;
 }
 
+// Live mode, several cities downloaded: pick which city the dashboard (and Telegram) uses.
+function CityPicker({ city, onSwitched, onError }) {
+  const [info, setInfo] = useState(null);
+  const [loading, setLoading] = useState("");
+  useEffect(() => { api("/api/cities").then(setInfo).catch(() => setInfo(null)); }, [city]);
+  if (!info || !info.switchable || info.cities.length < 2) {
+    return city ? html`<small>${city}</small>` : "";
+  }
+  const pick = (key) => {
+    const c = info.cities.find((x) => x.key === key);
+    setLoading(c.loaded ? "" : `Loading the ${c.name} map… (first time only, up to 30 s)`);
+    api("/api/city", { city: key })
+      .then((v) => { setInfo(v); setLoading(""); onSwitched(); })
+      .catch((e) => { setLoading(""); onError(String(e)); });
+  };
+  return html`
+    <label class="city-picker" title="New messages, including Telegram, go to the city shown here">
+      City
+      <select value=${info.active} disabled=${!!loading} onChange=${(e) => pick(e.target.value)}>
+        ${info.cities.map((c) => html`<option key=${c.key} value=${c.key}>${c.name}</option>`)}
+      </select>
+      ${loading && html`<span class="muted">${loading}</span>`}
+    </label>`;
+}
+
 function App() {
   const [state, setState] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -191,7 +216,9 @@ function App() {
   return html`
     <div class="app">
       <header>
-        <h1>CrisisLink${state.city ? html` <small>${state.city.name}</small>` : ""}</h1>
+        <h1>CrisisLink</h1>
+        <${CityPicker} city=${state.city && state.city.name} onError=${setError}
+                       onSwitched=${() => { setSelected(null); setError(""); refresh(); }} />
         <span class="clock">${state.live
           ? `LIVE · ${clock(state.now)} since start`
           : `${clock(state.now)} / ${clock(state.end)}`} · policy ${state.policy}</span>
@@ -201,7 +228,7 @@ function App() {
         <span class="legend">${Object.entries(TERM_COLOURS).map(([k, c]) => html`<span key=${k}><i style=${{ background: c }}></i>${k}</span>`)}</span>
         ${error && html`<span style=${{ color: "var(--high)" }}>${error}</span>`}
       </header>
-      <${MapView} state=${state} selected=${selected} onSelect=${setSelected} />
+      <${MapView} key=${state.city ? state.city.name : "map"} state=${state} selected=${selected} onSelect=${setSelected} />
       <aside>
         <div class="summary">
           <div class="stat"><b>${s.open_incidents}</b><span>open incidents</span></div>

@@ -192,3 +192,34 @@ def test_telegram_replies_follow_the_city(tmp_path: Path) -> None:
     assert "(Chennai)" in welcome and "ಲೊಕೇಶನ್" not in welcome  # no Kannada outside Karnataka
     assert bot._location(1, 12.97, 77.60).startswith("This location is outside")  # Bengaluru pin
     assert session.city_view()["name"] == "Chennai"
+
+
+def test_city_switch_keeps_each_city(tmp_path: Path) -> None:
+    from crisislink.api.app import Hub
+
+    cfg = load_config()
+    built = []
+
+    def build(key: str) -> Session:
+        built.append(key)
+        s = live_session(tmp_path)
+        s.city = cfg.city(key)
+        return s
+
+    hub = Hub({"bengaluru": live_session(tmp_path)}, "bengaluru", builder=build,
+              cities={"bengaluru": "Bengaluru", "chennai": "Chennai"})  # fmt: skip
+    c = TestClient(create_app(hub))
+    assert (
+        c.post("/api/messages", json={"text": "help, ajji stuck in Bellandur"}).json()["incident"]
+        == 0
+    )
+    v = c.post("/api/city", json={"city": "chennai"}).json()
+    assert v["active"] == "chennai" and built == ["chennai"]
+    st = c.get("/api/state").json()
+    assert st["city"]["name"] == "Chennai" and st["incidents"] == []  # its own incident list
+    assert c.post("/api/city", json={"city": "mumbai"}).status_code == 404
+    bot = TelegramBot(hub, "TOKEN", http=lambda url, params: {"ok": True})
+    assert "(Chennai)" in bot.say("welcome")  # Telegram follows the dashboard's city
+    c.post("/api/city", json={"city": "bengaluru"})
+    assert len(c.get("/api/state").json()["incidents"]) == 1 and built == ["chennai"]
+    assert c.get("/api/cities").json()["cities"][1]["loaded"]

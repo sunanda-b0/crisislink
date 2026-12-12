@@ -27,6 +27,7 @@ import math
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -244,6 +245,10 @@ class EditRequest(BaseModel):
     place: str | None = Field(default=None, max_length=200)  # typed by the operator
 
 
+class CityRequest(BaseModel):
+    city: str = Field(pattern=r"^[a-z_]{1,40}$")
+
+
 class MessageRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     source: str = Field(default="api", pattern=r"^[a-z_]{1,20}$")
@@ -251,36 +256,89 @@ class MessageRequest(BaseModel):
     lon: float | None = Field(default=None, ge=-180, le=180)
 
 
-def create_app(session: Session):
+class Hub:
+    """The live sessions of several cities (D51). One is active: the dashboard shows it and
+    new messages (API, Telegram) go to it. A city's session is built the first time it is
+    chosen and kept, so switching back finds its incidents as they were."""
+
+    def __init__(
+        self,
+        sessions: dict[str, Session],
+        active: str,
+        builder: Callable[[str], Session] | None = None,
+        cities: dict[str, str] | None = None,
+    ):
+        self.sessions = dict(sessions)
+        self.active = active
+        self.builder = builder
+        self.cities = cities or {k: (s.city.name if s.city else k) for k, s in sessions.items()}
+        self._build_lock = threading.Lock()
+
+    @classmethod
+    def single(cls, session: Session) -> Hub:
+        key = session.city.name.lower() if session.city else "city"
+        return cls({key: session}, key)
+
+    @property
+    def current(self) -> Session:
+        return self.sessions[self.active]
+
+    def switch(self, key: str) -> Session:
+        if key not in self.cities:
+            raise KeyError(f"unknown city {key!r}")
+        with self._build_lock:  # one build at a time; other requests keep the old city
+            if key not in self.sessions:
+                if self.builder is None:
+                    raise ValueError("this server runs one city (replay mode)")
+                self.sessions[key] = self.builder(key)
+            self.active = key
+        return self.current
+
+    def view(self) -> dict[str, Any]:
+        return {
+            "active": self.active,
+            "switchable": self.builder is not None,
+            "cities": [
+                {"key": k, "name": n, "loaded": k in self.sessions} for k, n in self.cities.items()
+            ],
+        }
+
+
+def create_app(target: Session | Hub):
     from fastapi import FastAPI, HTTPException
     from fastapi.responses import FileResponse
     from fastapi.staticfiles import StaticFiles
 
     app = FastAPI(title="CrisisLink", version="0.1")
+    hub = target if isinstance(target, Hub) else Hub.single(target)
 
-    if session.live:
+    if hub.current.live:
 
         def clock() -> None:  # keeps dispatch going between dashboard refreshes
             while True:
                 time.sleep(5)
+                session = hub.current
                 with session.lock:
                     session.tick()
 
         threading.Thread(target=clock, name="clock", daemon=True).start()
 
     def incident(iid: int):
+        session = hub.current
         if not 0 <= iid < len(session.sim.incidents):
             raise HTTPException(404, f"no incident {iid}")
         return session.sim.incidents[iid]
 
     @app.get("/api/state")
     def state() -> dict[str, Any]:
+        session = hub.current
         with session.lock:
             session.tick()
             return session.state()
 
     @app.post("/api/messages")
     def new_message(req: MessageRequest) -> dict[str, Any]:
+        session = hub.current
         if session.pipeline is None:
             raise HTTPException(409, "this session does not take new messages")
         with session.lock:
@@ -288,6 +346,7 @@ def create_app(session: Session):
 
     @app.post("/api/review/{index}/promote")
     def promote(index: int) -> dict[str, Any]:
+        session = hub.current
         with session.lock:
             if index not in session.sim.below_threshold:
                 raise HTTPException(404, f"message {index} is not waiting for review")
@@ -299,10 +358,12 @@ def create_app(session: Session):
 
     @app.get("/api/flood-zones")
     def flood_zones() -> dict[str, Any]:
+        session = hub.current
         return session.flood_zones
 
     @app.post("/api/step")
     def step(req: StepRequest) -> dict[str, Any]:
+        session = hub.current
         if session.live:
             raise HTTPException(409, "live mode: the clock follows real time")
         with session.lock:
@@ -311,6 +372,7 @@ def create_app(session: Session):
 
     @app.post("/api/incidents/{iid}/verify")
     def verify(iid: int) -> dict[str, Any]:
+        session = hub.current
         with session.lock:
             inc = incident(iid)
             inc.verified = True
@@ -320,6 +382,7 @@ def create_app(session: Session):
 
     @app.post("/api/incidents/{iid}/reject")
     def reject(iid: int) -> dict[str, Any]:
+        session = hub.current
         with session.lock:
             inc = incident(iid)
             if inc.status == "served":
@@ -331,6 +394,7 @@ def create_app(session: Session):
 
     @app.post("/api/incidents/{iid}/edit")
     def edit(iid: int, req: EditRequest) -> dict[str, Any]:
+        session = hub.current
         cats = session.sim.cfg.label_mapping.categories
         if req.category is not None and req.category not in cats:
             raise HTTPException(422, f"category must be one of {cats}")
@@ -352,6 +416,7 @@ def create_app(session: Session):
 
     @app.post("/api/verify-all")
     def verify_all() -> dict[str, int]:
+        session = hub.current
         with session.lock:
             todo = [i for i in session.sim.incidents if i.status == "waiting" and not i.verified]
             for inc in todo:
@@ -359,6 +424,20 @@ def create_app(session: Session):
                 session.feedback(inc, "verify", actionable="true")
             session.replan_now()
             return {"verified": len(todo)}
+
+    @app.get("/api/cities")
+    def cities() -> dict[str, Any]:
+        return hub.view()
+
+    @app.post("/api/city")
+    def switch_city(req: CityRequest) -> dict[str, Any]:
+        try:
+            hub.switch(req.city)  # first time: loads the city's map (15-30 s)
+        except KeyError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return hub.view()
 
     if FRONTEND.is_dir():
         app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
@@ -377,6 +456,7 @@ def build_session(
     verify: bool = True,
     live: bool = False,
     city: str = "bengaluru",
+    pipe: Any = None,
 ) -> Session:
     """Heavy: loads models and the road graph. Replay: runs the pipeline on the whole
     scenario first. Live: starts with no messages and the scenario's team mix."""
@@ -391,7 +471,8 @@ def build_session(
         raise ValueError("replay scenarios are Bengaluru messages: use live mode for other cities")
     sc_cfg = cfg.simulation.scenarios[scenario]
     tt, zones = road_world(cfg, city)
-    pipe = Pipeline(cfg, city=city)
+    # another city reuses the loaded models: only the place names change (D51)
+    pipe = Pipeline(cfg, city=city) if pipe is None else pipe.for_city(cfg, city)
     bases = team_bases(cfg, tt, zones, pipe.geo, sc_cfg.teams, city=city)
     if live:
         empty = pd.DataFrame({"message_id": pd.Series(dtype=str), "text": pd.Series(dtype=str)})

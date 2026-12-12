@@ -667,6 +667,7 @@ not used for conclusions.
 | # | Decision | Why |
 |---|---|---|
 | D49 | A city is a setting, not code. One server runs one city (`serve --live --city KEY`); adding a city = one YAML entry + three downloads. Replay scenarios stay Bengaluru-only. | India-wide use needs the same pipeline on other maps. One city per server keeps the road graph and the solver small enough for a laptop. |
+| D51 | In live mode one server holds every downloaded city; a City dropdown in the dashboard header switches between them. A city's map loads the first time it is picked (9 s for Chennai with the graph cached) and stays loaded; its incidents are kept. The language models are loaded once and shared. Telegram and the message box go to the city on screen. | The user asked for a switch in the dashboard instead of restarting the server. |
 | D50 | Where OSM maps no station of the needed kind (no fire station in Guwahati), those teams start at a dry staging point by the largest flood zones, labelled "staging point (no fire station mapped)". | Better than failing to start; the dashboard says the base is not a real station. |
 
 ### Deviations

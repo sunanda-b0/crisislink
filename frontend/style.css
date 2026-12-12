@@ -17,6 +17,9 @@ body { font: 14px/1.4 system-ui, "Noto Sans Kannada", sans-serif; color: var(--i
 header { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; padding: 8px 16px;
          background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 header h1 { font-size: 16px; margin: 0 8px 0 0; }
+.city-picker { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.city-picker .muted { font-weight: 400; }
+.city-picker select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
 .clock { font-variant-numeric: tabular-nums; color: var(--muted); }
 button { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 6px;
          padding: 4px 10px; cursor: pointer; }

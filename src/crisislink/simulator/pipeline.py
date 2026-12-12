@@ -8,6 +8,7 @@ end-to-end latency and throughput metrics.
 
 from __future__ import annotations
 
+import copy
 import time
 from dataclasses import dataclass
 
@@ -29,20 +30,10 @@ class Pipeline:
     def __init__(self, cfg: Config, extra_runs: tuple[str, ...] = (), city: str = "bengaluru"):
         import joblib
 
-        from crisislink.geocoding.gazetteer import build_gazetteer, common_words, places_file
-        from crisislink.geocoding.geocoder import Geocoder
         from crisislink.nlp.encoders import Encoder, download
-        from crisislink.nlp.rules import load_aliases
 
         eng = cfg.simulation.engine
-        data = cfg.path("data")
-        self.city = cfg.city(city)
-        # the hand-made aliases (and the rule extractor's place list) exist for Bengaluru
-        # only; other cities rely on OSM names and the free-text scan (D49)
-        aliases = data / "gazetteer" / "aliases.csv" if self.city.aliases else None
-        raw = [places_file(data, city)]
-        self.geo = Geocoder(build_gazetteer(raw, aliases), common_words=common_words(data))
-        self.aliases = load_aliases(aliases) if aliases else None
+        self._load_places(cfg, city)
         self.urgency_key = eng.urgency_encoder
         head_dir = cfg.path("models") / "encoder_heads"
         self.heads = {}
@@ -64,6 +55,26 @@ class Pipeline:
             k: Encoder(k, download(cfg, k), max_length=self.max_length)
             for k in {self.urgency_key, self.dedup_key}
         }
+
+    def _load_places(self, cfg: Config, city: str) -> None:
+        from crisislink.geocoding.gazetteer import build_gazetteer, common_words, places_file
+        from crisislink.geocoding.geocoder import Geocoder
+        from crisislink.nlp.rules import load_aliases
+
+        data = cfg.path("data")
+        self.city = cfg.city(city)
+        # the hand-made aliases (and the rule extractor's place list) exist for Bengaluru
+        # only; other cities rely on OSM names and the free-text scan (D49)
+        aliases = data / "gazetteer" / "aliases.csv" if self.city.aliases else None
+        raw = [places_file(data, city)]
+        self.geo = Geocoder(build_gazetteer(raw, aliases), common_words=common_words(data))
+        self.aliases = load_aliases(aliases) if aliases else None
+
+    def for_city(self, cfg: Config, city: str) -> Pipeline:
+        """The same models with another city's place names (D51); models are shared."""
+        other = copy.copy(self)
+        other._load_places(cfg, city)
+        return other
 
     def process(self, msgs: pd.DataFrame) -> Processed:
         """``msgs`` needs ``message_id`` and ``text``."""

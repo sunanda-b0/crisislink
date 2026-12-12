@@ -88,6 +88,10 @@ python -m crisislink fetch-services --city chennai
 python -m crisislink serve --live --city chennai
 ```
 
+In live mode the dashboard has a **City** dropdown listing every city whose map is
+downloaded. Picking one loads its map (the first time only, up to 30 s). Each city keeps
+its own incidents, and new messages, Telegram included, go to the city on screen.
+
 The replayed scenarios and all test results are Bengaluru only. For other cities there is
 no labelled test data yet, Telegram replies are English only, and the rule extractor's
 number words are English and Kannada; place names are matched in English and the local

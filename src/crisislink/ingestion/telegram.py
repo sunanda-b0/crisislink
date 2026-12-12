@@ -81,13 +81,22 @@ def http_call(url: str, params: dict[str, Any]) -> dict[str, Any]:
 
 class TelegramBot:
     def __init__(self, session, token: str, http: Http = http_call):
-        self.session = session
+        """``session``: an ``api.app.Session``, or a ``Hub`` of cities (messages then go
+        to the city the dashboard shows, D51)."""
+        self.source = session
+        self._pinned = None  # the session one update is handled in
         self.token = token
         self.http = http
         self.offset = 0
-        # chat id -> (latest incident id, minute it was sent)
-        self.last_incident: dict[int, tuple[int, float]] = {}
+        # chat id -> (latest incident id, minute it was sent, city name)
+        self.last_incident: dict[int, tuple[int, float, str]] = {}
         self.stop = threading.Event()
+
+    @property
+    def session(self):
+        if self._pinned is not None:
+            return self._pinned
+        return self.source.current if hasattr(self.source, "current") else self.source
 
     def call(self, method: str, **params: Any) -> dict[str, Any]:
         return self.http(API.format(token=self.token, method=method), params)
@@ -110,6 +119,14 @@ class TelegramBot:
             return
         chat = msg["chat"]["id"]
         loc = msg.get("location")
+        self._pinned = self.session  # a city switch mid-update must not split it
+        try:
+            text = self._handle(msg, chat, loc)
+        finally:
+            self._pinned = None
+        self.reply(chat, text)
+
+    def _handle(self, msg: dict[str, Any], chat: int, loc: dict[str, Any] | None) -> str:
         with self.session.lock:
             if loc:
                 text = self._location(chat, loc["latitude"], loc["longitude"])
@@ -119,13 +136,13 @@ class TelegramBot:
                 text = self._text(chat, msg["text"])
             else:
                 text = self.say("unsupported")
-        self.reply(chat, text)
+        return text
 
     def _text(self, chat: int, body: str) -> str:
         res = self.session.add_message(body, source="telegram")
         if res["incident"] is None:
             return self.say("review")
-        self.last_incident[chat] = (res["incident"], self.session.sim.now)
+        self.last_incident[chat] = (res["incident"], self.session.sim.now, self.session.city.name)
         reply = self.say("request", incident=res["incident"])
         inc = self.session.sim.incidents[res["incident"]]
         return reply if inc.point is not None else reply + "\n\n" + self.say("no_place")
@@ -135,7 +152,8 @@ class TelegramBot:
             return self.say("outside")  # no road graph there: a point would snap to the wrong place
         sim = self.session.sim
         last = self.last_incident.get(chat)
-        if last is not None and sim.now - last[1] <= PIN_WINDOW_MINUTES:
+        same_city = last is not None and last[2] == self.session.city.name
+        if same_city and sim.now - last[1] <= PIN_WINDOW_MINUTES:
             # The sender's own GPS pin beats a place guessed from the text (D47); the
             # operator still sees and can edit it before verifying.
             iid = last[0]
@@ -144,7 +162,7 @@ class TelegramBot:
             return self.say("location", incident=iid)
         res = self.session.add_message("(location shared)", source="telegram", lat=lat, lon=lon)
         if res["incident"] is not None:
-            self.last_incident[chat] = (res["incident"], sim.now)
+            self.last_incident[chat] = (res["incident"], sim.now, self.session.city.name)
             return self.say("location", incident=res["incident"])
         return self.say("review")
 

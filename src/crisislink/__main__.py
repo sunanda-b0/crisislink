@@ -275,16 +275,31 @@ def _cmd_serve(
 ) -> int:
     import uvicorn
 
-    from crisislink.api.app import build_session, create_app
+    from crisislink.allocation.roads import osm_file
+    from crisislink.api.app import Hub, build_session, create_app
 
     cfg = get_config()
     session = build_session(cfg, scenario, policy, verify=not no_verify, live=live, city=city)
-    if live:
+    target = session
+    if live:  # the dashboard can switch to any city whose map data is downloaded (D51)
+        data = cfg.path("data")
+        ready = {
+            k: c.name
+            for k, c in cfg.cities.items()
+            if all(osm_file(data, k, kind).is_file() for kind in ("places", "roads", "services"))
+        }
+
+        def build(key: str):
+            return build_session(cfg, scenario, policy, verify=not no_verify, live=True,
+                                 city=key, pipe=session.pipeline)  # fmt: skip
+
+        target = Hub({city: session}, city, builder=build, cities=ready)
+        print(f"cities on the dashboard: {', '.join(ready.values())}", flush=True)
         token = cfg.env.telegram_bot_token
         if token:
             from crisislink.ingestion.telegram import TelegramBot
 
-            TelegramBot(session, token).start()
+            TelegramBot(target, token).start()
             print("telegram bot: on", flush=True)
         else:
             print("telegram bot: off (no TELEGRAM_BOT_TOKEN in .env)", flush=True)
@@ -294,9 +309,9 @@ def _cmd_serve(
             "Telegram is off (add --live for live messages)",
             flush=True,
         )
-    print(f"city: {session.city.name}", flush=True)
+    print(f"city: {session.city.name}", flush=True)  # live: the dashboard can switch it
     print(f"dashboard: http://{host}:{port}", flush=True)
-    uvicorn.run(create_app(session), host=host, port=port, log_level="warning")
+    uvicorn.run(create_app(target), host=host, port=port, log_level="warning")
     return 0
 
 
