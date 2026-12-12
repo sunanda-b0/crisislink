@@ -33,6 +33,11 @@ const teamName = (id) => {
   const m = /^([a-z_]+?)(\d+)$/.exec(id || "");
   return m ? `${TEAM[m[1]] || m[1]} ${m[2]}` : id;
 };
+const SHORT = { boat: "B", ambulance: "A", ndrf_team: "N" };  // map labels when zoomed out
+const teamShort = (id) => {
+  const m = /^([a-z_]+?)(\d+)$/.exec(id || "");
+  return m ? `${SHORT[m[1]] || m[1][0].toUpperCase()}${m[2]}` : id;
+};
 const langName = (code) => LANG[String(code).split("-")[0]] || code || "";
 
 async function api(path, body) {
@@ -73,9 +78,11 @@ function MapView({ state, selected, onSelect }) {
   const map = useRef(null);
   const layers = useRef(null);
   const fitted = useRef(false);
+  const [zoom, setZoom] = useState(13);
 
   useEffect(() => {
     map.current = L.map(el.current).setView(START, 13);
+    map.current.on("zoomend", () => setZoom(map.current.getZoom()));
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: "&copy; OpenStreetMap contributors (ODbL)",
     }).addTo(map.current);
@@ -100,7 +107,7 @@ function MapView({ state, selected, onSelect }) {
     for (const t of state.teams) {
       if (t.route.length) L.polyline(t.route, { color: TEAM_COLOURS[t.type], weight: 4, opacity: 0.8, dashArray: "8 6" }).addTo(g);
       L.marker(t.base, {
-        icon: L.divIcon({ className: "", html: `<span class="team-pin" style="background:${TEAM_COLOURS[t.type]}">${esc(teamName(t.id))}</span>` }),
+        icon: L.divIcon({ className: "", html: `<span class="team-pin" style="background:${TEAM_COLOURS[t.type]}">${esc(zoom >= 13 ? teamName(t.id) : teamShort(t.id))}</span>` }),
       }).bindTooltip(`<b>${esc(teamName(t.id))}</b><br>${t.base_name ? `Base: ${esc(t.base_name)}<br>` : ""}${t.busy ? `On a trip · back ${clock(t.free_at)}` : "Free"}`).addTo(g);
     }
     for (const inc of state.incidents) {
@@ -114,7 +121,7 @@ function MapView({ state, selected, onSelect }) {
         .bindTooltip(`<b>#${inc.id} ${esc(NEED[inc.category] || "Help request")}</b> · ${inc.people} people<br>${esc(statusLine(inc, clock).text)}`)
         .addTo(g);
     }
-  }, [state, selected]);
+  }, [state, selected, zoom]);
 
   useEffect(() => {  // a card was opened: bring its incident into view
     const inc = state && state.incidents.find((i) => i.id === selected);
@@ -126,7 +133,7 @@ function MapView({ state, selected, onSelect }) {
       <div id="map" ref=${el}></div>
       <div class="map-legend">
         <div>${["urgent", "high", "normal", "done"].map((k) => html`<span key=${k}><i class="dot" style=${{ background: LEVEL_COLOURS[k] }}></i>${k[0].toUpperCase() + k.slice(1)}</span>`)}</div>
-        <div>${Object.entries(TEAM).map(([k, n]) => html`<span key=${k}><i class="sq" style=${{ background: TEAM_COLOURS[k] }}></i>${n}</span>`)}</div>
+        <div>${Object.entries(TEAM).map(([k, n]) => html`<span key=${k}><i class="sq" style=${{ background: TEAM_COLOURS[k] }}></i>${n}${zoom < 13 ? ` (${SHORT[k]})` : ""}</span>`)}</div>
         <div><span><i class="sq zone"></i>Likely flooded area</span><span class="muted">dashed line = team route</span></div>
       </div>
     </div>`;

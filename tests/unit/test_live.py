@@ -241,3 +241,4 @@ def test_incident_view_speaks_plainly(tmp_path: Path) -> None:
     c.post("/api/messages", json={"text": "help, ajji stuck in Bellandur"})
     inc = c.get("/api/state").json()["incidents"][0]
     assert inc["place"] == "bellandur" and inc["waiting"] >= 0 and "eta" in inc
+    assert c.get("/api/state").json()["summary"]["messages_received"] == 1

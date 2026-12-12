@@ -215,7 +215,7 @@ class Session:
             "policy": sim.policy,
             "require_verification": sim.require_verification,
             "summary": {
-                "messages_received": int(sim._k),
+                "messages_received": len(sim.f) if self.live else int(sim._k),
                 "open_incidents": sum(i["status"] in ("waiting", "planned") for i in incs),
                 "awaiting_verification": sum(
                     i["status"] == "waiting" and not i["verified"] for i in incs
