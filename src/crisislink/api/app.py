@@ -440,6 +440,14 @@ def create_app(target: Session | Hub):
         return hub.view()
 
     if FRONTEND.is_dir():
+
+        @app.middleware("http")
+        async def revalidate(request, call_next):  # a changed dashboard shows on reload
+            resp = await call_next(request)
+            if not request.url.path.startswith("/api/"):
+                resp.headers["Cache-Control"] = "no-cache"
+            return resp
+
         app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 
         @app.get("/")

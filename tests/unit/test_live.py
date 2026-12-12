@@ -223,3 +223,8 @@ def test_city_switch_keeps_each_city(tmp_path: Path) -> None:
     c.post("/api/city", json={"city": "bengaluru"})
     assert len(c.get("/api/state").json()["incidents"]) == 1 and built == ["chennai"]
     assert c.get("/api/cities").json()["cities"][1]["loaded"]
+
+
+def test_dashboard_files_are_revalidated(tmp_path: Path) -> None:
+    c = TestClient(create_app(live_session(tmp_path)))
+    assert c.get("/static/app.js").headers["cache-control"] == "no-cache"
