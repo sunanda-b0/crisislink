@@ -7,8 +7,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 from shapely.geometry import Point
 
+from crisislink.common.config import load_config
 from crisislink.simulator.run import team_bases
 
 
@@ -50,3 +52,32 @@ def test_osm_bases_nearest_named_services(tmp_path: Path) -> None:
     assert [b.name for b in bases["ndrf_team"]] == ["Near FS", "Far FS"]
     assert [b.name for b in bases["ambulance"]] == ["ER Hospital"]
     assert len(bases["boat"]) == 1
+
+
+def test_flood_zones_from_a_named_river(tmp_path: Path) -> None:
+    from crisislink.allocation.roads import build_flood_zones, load_flood_zones
+
+    way = {
+        "type": "way",
+        "id": 1,
+        "tags": {"waterway": "river", "name": "Adyar River"},
+        "geometry": [{"lat": 13.00, "lon": 80.20}, {"lat": 13.01, "lon": 80.25}],
+    }
+    raw = tmp_path / "roads.json"
+    raw.write_text(json.dumps({"elements": [way]}), encoding="utf-8")
+    fc = build_flood_zones(raw, ["adyar"], (12.85, 80.00, 13.25, 80.33))
+    out = tmp_path / "z.geojson"
+    out.write_text(json.dumps(fc), encoding="utf-8")
+    zones = load_flood_zones(out)
+    assert zones.contains(Point(80.225, 13.005))  # on the river
+    assert not zones.contains(Point(80.225, 13.05))  # ~5 km away
+    with pytest.raises(ValueError):
+        build_flood_zones(raw, ["cooum"], (12.85, 80.00, 13.25, 80.33))
+
+
+def test_city_config() -> None:
+    cfg = load_config()
+    c = cfg.city("chennai")
+    assert c.language == "ta" and c.contains(13.08, 80.27) and not c.contains(12.97, 77.59)
+    with pytest.raises(ValueError):
+        cfg.city("atlantis")

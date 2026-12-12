@@ -637,3 +637,41 @@ not used for conclusions.
 | P8-4 | The Phase 9 part 1 tables used the east-Bengaluru graph and the P6-4 bases; they must be rerun with D46–D48. | Pending. |
 | P8-5 | A pin from a person reporting for someone else replaces the right place with the sender's. | A "Is this where help is needed?" confirmation would fix it. |
 | P8-6 | No live team positions: teams are assumed to follow the plan. | Needs a field app or vehicle GPS. |
+
+## Phase 8 (part 3) — More than one city (2026-12-12)
+
+### Built
+- `configs/cities.yaml`: one entry per city (area, state, main language, the water bodies
+  its flood zones are built from, whether the hand-made aliases apply). Three cities:
+  Bengaluru (2022 lake floods), Chennai (2015 floods) and Guwahati (Brahmaputra monsoon
+  floods).
+- `fetch-gazetteer`, `fetch-roads`, `fetch-services` and `serve` take `--city`. Files are
+  per city: `data/raw/osm/<city>_{places,roads,services}.json`,
+  `data/flood_zones/<city>.geojson` (Bengaluru's renamed from `flood_zones.geojson`, same
+  content), `data/interim/road_graph_<city>.npz`.
+- Gazetteer reads every Indian-language name tag (`name:kn`, `name:ta`, `name:as`, ...)
+  and records each name's script. The free-text scan and case-ending stems work for any
+  Indic script; Kannada matching is unchanged.
+- Flood zones: named rivers and canals (centre lines buffered by 300 m) and multi-part
+  water relations, matched on `name` or `name:en`, clipped to the city's area.
+- Telegram replies name the city and add Kannada only where Kannada is the city's language;
+  pins outside the city are refused. The dashboard shows the city and fits the map to it.
+
+| City | OSM names | Road nodes | Flood zones | Team bases (OSM) |
+|---|---|---|---|---|
+| Bengaluru | 17,936 | 529,643 | 8 lakes + drains | 22 fire stations, 114 emergency hospitals |
+| Chennai | 5,976 | 400,601 | Adyar, Cooum, Chembarambakkam, Pallikaranai, Velachery lake; 105 km² | 9 fire stations, 46 emergency hospitals |
+| Guwahati | 394 | 98,182 | Brahmaputra, Basistha river, Borsola Beel; 30 km² | no fire stations, 4 emergency hospitals |
+
+### Decisions
+| # | Decision | Why |
+|---|---|---|
+| D49 | A city is a setting, not code. One server runs one city (`serve --live --city KEY`); adding a city = one YAML entry + three downloads. Replay scenarios stay Bengaluru-only. | India-wide use needs the same pipeline on other maps. One city per server keeps the road graph and the solver small enough for a laptop. |
+| D50 | Where OSM maps no station of the needed kind (no fire station in Guwahati), those teams start at a dry staging point by the largest flood zones, labelled "staging point (no fire station mapped)". | Better than failing to start; the dashboard says the base is not a real station. |
+
+### Deviations
+| # | Deviation | Reason / action |
+|---|---|---|
+| P8-7 | No labelled Tamil or Assamese test data: Chennai and Guwahati were only smoke-tested with a few messages written by the developer, which are not test data. In that check the urgency classifier scored the Tamil and Assamese requests 0.02 and 0.10, so they went to the human review list rather than becoming incidents; the English ones became incidents. Places were found in all three scripts. | The encoder heads were trained mostly on English with few Indian-language rows. Needs real Tamil and Assamese messages to measure and fix. |
+| P8-8 | Rule entities (people counts, number words, vulnerability words) are English and Kannada only; Telegram replies are English only outside Karnataka. | Needs reviewed translations. |
+| P8-9 | Guwahati's OSM map is sparse (394 place names; Bharalu river and Deepor Beel unnamed), so geocoding and zones there are weaker than in Bengaluru. | Map data limit; the zones name what they stand for. |

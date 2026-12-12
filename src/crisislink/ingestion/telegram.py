@@ -4,7 +4,7 @@ People message the bot. Each text goes through the live pipeline (``Session.add_
 and the bot replies with the request number. A location pin ("📎 → Location") sent within
 an hour of the sender's latest request becomes that request's place, replacing a place
 guessed from the text (D47); otherwise it arrives as its own message with the pin as its
-point. Pins outside the loaded road graph (Bengaluru) are refused with a reply.
+point. Pins outside the session's city (its road graph) are refused with a reply.
 
 Setup: create a bot with @BotFather, put ``TELEGRAM_BOT_TOKEN=...`` in ``.env``, then
 ``python -m crisislink serve --live``. The token is read from settings and never logged.
@@ -22,45 +22,46 @@ import urllib.request
 from collections.abc import Callable
 from typing import Any
 
-from crisislink.allocation.roads import ROADS_BBOX
 from crisislink.common.logging_setup import get_logger
 
 log = get_logger(__name__)
 
 API = "https://api.telegram.org/bot{token}/{method}"
 
-REPLY_REQUEST = (
-    "Received: help request #{incident} is on the rescue dashboard. "
-    "If you can, send your location pin (📎 → Location).\n"
-    "ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ: ಸಹಾಯ ವಿನಂತಿ #{incident}. ಸಾಧ್ಯವಾದರೆ ನಿಮ್ಮ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ."
-)
-REPLY_REVIEW = (
-    "Received. A person will read your message now. If you need rescue, say how many people "
-    "and where, and send your location pin.\n"
-    "ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ. ರಕ್ಷಣೆ ಬೇಕಿದ್ದರೆ ಎಷ್ಟು ಜನ, ಎಲ್ಲಿ ಎಂದು ತಿಳಿಸಿ, ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ."
-)
-REPLY_LOCATION = "Location added to request #{incident}. / ಲೊಕೇಶನ್ ಸೇರಿಸಲಾಗಿದೆ (#{incident})."
-REPLY_NO_PLACE = (
-    "We could not find the place in your message. Please send your location pin "
-    "(📎 → Location) or the nearest landmark.\n"
-    "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಲೊಕೇಶನ್ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತು ಕಳುಹಿಸಿ."
-)
-
-REPLY_UNSUPPORTED = (
-    "Please send your request as text, and your location pin. Voice notes and photos are "
-    "not read yet.\nದಯವಿಟ್ಟು ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ ಕಳುಹಿಸಿ ಮತ್ತು ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ."
-)
-
-REPLY_WELCOME = (
-    "CrisisLink flood help (Bengaluru). Type what is happening, how many people, and where; "
-    "then send your location pin (📎 → Location).\n"
-    "ಏನಾಗುತ್ತಿದೆ, ಎಷ್ಟು ಜನ, ಎಲ್ಲಿ ಎಂದು ಟೈಪ್ ಮಾಡಿ; ನಂತರ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ."
-)
-REPLY_OUTSIDE = (
-    "This location is outside the area CrisisLink covers (Bengaluru). Please call 112.\n"
-    "ಈ ಸ್ಥಳ ನಮ್ಮ ವ್ಯಾಪ್ತಿಯ (ಬೆಂಗಳೂರು) ಹೊರಗಿದೆ. ದಯವಿಟ್ಟು 112 ಗೆ ಕರೆ ಮಾಡಿ."
-)
-COVERAGE = ROADS_BBOX  # (lat_min, lon_min, lat_max, lon_max) of the loaded road graph
+# (English, Kannada) per reply; the Kannada line is added when the city's language is
+# Kannada. Other cities get English only for now (D49: no reviewed Tamil or Assamese text).
+REPLIES = {
+    "request": (
+        "Received: help request #{incident} is on the rescue dashboard. "
+        "If you can, send your location pin (📎 → Location).",
+        "ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ: ಸಹಾಯ ವಿನಂತಿ #{incident}. ಸಾಧ್ಯವಾದರೆ ನಿಮ್ಮ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ.",
+    ),
+    "review": (
+        "Received. A person will read your message now. If you need rescue, say how many "
+        "people and where, and send your location pin.",
+        "ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ. ರಕ್ಷಣೆ ಬೇಕಿದ್ದರೆ ಎಷ್ಟು ಜನ, ಎಲ್ಲಿ ಎಂದು ತಿಳಿಸಿ, ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ.",
+    ),
+    "location": ("Location added to request #{incident}.", "ಲೊಕೇಶನ್ ಸೇರಿಸಲಾಗಿದೆ (#{incident})."),
+    "no_place": (
+        "We could not find the place in your message. Please send your location pin "
+        "(📎 → Location) or the nearest landmark.",
+        "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಲೊಕೇಶನ್ ಅಥವಾ ಹತ್ತಿರದ ಗುರುತು ಕಳುಹಿಸಿ.",
+    ),
+    "unsupported": (
+        "Please send your request as text, and your location pin. Voice notes and photos "
+        "are not read yet.",
+        "ದಯವಿಟ್ಟು ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ ಕಳುಹಿಸಿ ಮತ್ತು ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ.",
+    ),
+    "welcome": (
+        "CrisisLink flood help ({city}). Type what is happening, how many people, and "
+        "where; then send your location pin (📎 → Location).",
+        "ಏನಾಗುತ್ತಿದೆ, ಎಷ್ಟು ಜನ, ಎಲ್ಲಿ ಎಂದು ಟೈಪ್ ಮಾಡಿ; ನಂತರ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ.",
+    ),
+    "outside": (
+        "This location is outside the area CrisisLink covers ({city}). Please call 112.",
+        "ಈ ಸ್ಥಳ ನಮ್ಮ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿದೆ. ದಯವಿಟ್ಟು 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+    ),
+}
 PIN_WINDOW_MINUTES = 60  # a pin this soon after a request is that request's place
 
 
@@ -91,6 +92,12 @@ class TelegramBot:
     def call(self, method: str, **params: Any) -> dict[str, Any]:
         return self.http(API.format(token=self.token, method=method), params)
 
+    def say(self, key: str, **kw: Any) -> str:
+        city = self.session.city
+        en, kn = REPLIES[key]
+        text = en.format(city=city.name, **kw)
+        return text + "\n" + kn.format(**kw) if city.language == "kn" else text
+
     def reply(self, chat: int, text: str) -> None:
         try:
             self.call("sendMessage", chat_id=chat, text=text)
@@ -107,26 +114,25 @@ class TelegramBot:
             if loc:
                 text = self._location(chat, loc["latitude"], loc["longitude"])
             elif is_command(msg.get("text", "")):
-                text = REPLY_WELCOME  # /start, /help or a bare @mention: not a help request
+                text = self.say("welcome")  # /start, /help or a bare @mention: not a help request
             elif msg.get("text"):
                 text = self._text(chat, msg["text"])
             else:
-                text = REPLY_UNSUPPORTED
+                text = self.say("unsupported")
         self.reply(chat, text)
 
     def _text(self, chat: int, body: str) -> str:
         res = self.session.add_message(body, source="telegram")
         if res["incident"] is None:
-            return REPLY_REVIEW
+            return self.say("review")
         self.last_incident[chat] = (res["incident"], self.session.sim.now)
-        reply = REPLY_REQUEST.format(incident=res["incident"])
+        reply = self.say("request", incident=res["incident"])
         inc = self.session.sim.incidents[res["incident"]]
-        return reply if inc.point is not None else reply + "\n\n" + REPLY_NO_PLACE
+        return reply if inc.point is not None else reply + "\n\n" + self.say("no_place")
 
     def _location(self, chat: int, lat: float, lon: float) -> str:
-        lat_min, lon_min, lat_max, lon_max = COVERAGE
-        if not (lat_min <= lat <= lat_max and lon_min <= lon <= lon_max):
-            return REPLY_OUTSIDE  # no road graph there: a point would snap to the wrong place
+        if not self.session.city.contains(lat, lon):
+            return self.say("outside")  # no road graph there: a point would snap to the wrong place
         sim = self.session.sim
         last = self.last_incident.get(chat)
         if last is not None and sim.now - last[1] <= PIN_WINDOW_MINUTES:
@@ -135,12 +141,12 @@ class TelegramBot:
             iid = last[0]
             sim.set_place(sim.incidents[iid], lat, lon, self.session.tt)
             self.session.replan_now()
-            return REPLY_LOCATION.format(incident=iid)
+            return self.say("location", incident=iid)
         res = self.session.add_message("(location shared)", source="telegram", lat=lat, lon=lon)
         if res["incident"] is not None:
             self.last_incident[chat] = (res["incident"], sim.now)
-            return REPLY_LOCATION.format(incident=res["incident"])
-        return REPLY_REVIEW
+            return self.say("location", incident=res["incident"])
+        return self.say("review")
 
     def poll_once(self, timeout: int = 30) -> int:
         res = self.call("getUpdates", offset=self.offset, timeout=timeout)

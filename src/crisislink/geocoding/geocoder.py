@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 
 import numpy as np
@@ -38,12 +39,19 @@ KIND_WORDS = {
     "ರಸ್ತೆ": "road", "gate": "bus_stop", "station": "station", "layout": "layout",
 }  # fmt: skip
 _PAREN = re.compile(r"\([^)]*\)")
-_WORDS = re.compile(r"[a-z0-9]+|[ಀ-೿]+")
+# Indic scripts: Devanagari .. Malayalam (Kannada is U+0C80-U+0CFF, unchanged by D49)
+_INDIC = "\u0900-\u0d7f"
+_WORDS = re.compile(rf"[a-z0-9]+|[{_INDIC}]+")
 _KN_TAIL = re.compile(r"[ಾ-್ೕೖ]+$")  # trailing vowel signs / virama
+_KEEP_MARKS = ("ANUSVARA", "CANDRABINDU", "VISARGA")  # part of the stem, like Kannada ಂ
 
 
 def _is_kannada(s: str) -> bool:
     return any("ಀ" <= c <= "೿" for c in s)
+
+
+def _is_indic(s: str) -> bool:
+    return any("\u0900" <= c <= "\u0d7f" for c in s)
 
 
 def spelling_key(name: str) -> str:
@@ -67,6 +75,21 @@ def kannada_stem(name: str) -> str:
     """First word of a Kannada name without its final vowel sign ("ಬೆಳ್ಳಂದೂರು" -> "ಬೆಳ್ಳಂದೂರ")."""
     first = name.split()[0] if name.split() else name
     return _KN_TAIL.sub("", first)
+
+
+def native_stem(name: str) -> str:
+    """``kannada_stem`` for any Indic script (D49): the first word without its trailing
+    vowel signs / virama, so a case ending still matches ("வேளச்சேரி" -> "வேளச்சேர",
+    found in "வேளச்சேரியில்")."""
+    if _is_kannada(name):
+        return kannada_stem(name)
+    first = name.split()[0] if name.split() else name
+    end = len(first)
+    while end and unicodedata.category(first[end - 1]).startswith("M"):
+        if any(k in unicodedata.name(first[end - 1], "") for k in _KEEP_MARKS):
+            break
+        end -= 1
+    return first[:end]
 
 
 def prefer_area(cands: pd.DataFrame, wanted: set[str] | None = None) -> pd.DataFrame:
@@ -99,7 +122,7 @@ class Match:
 
 SCAN_MAX_WORDS = 4  # longest place name looked for in free text
 SCAN_MIN_CHARS = 5  # shorter spelling keys ("hal", "ito") match too much
-SCAN_KN_LEVEL = 2  # Kannada names scanned only for areas and stations (not "ಸರ್ಕಾರಿ ಶಾಲೆ")
+SCAN_NATIVE_LEVEL = 2  # native-script names scanned only for areas, stations (not "ಸರ್ಕಾರಿ ಶಾಲೆ")
 
 
 class Geocoder:
@@ -115,11 +138,10 @@ class Geocoder:
         self.gz = gazetteer.copy()
         self.gz["exact"] = self.gz["name"].str.lower().str.strip()
         self.gz["key"] = self.gz["name"].map(spelling_key)
-        # stems only from one-word Kannada names: "ಬೆಳ್ಳಂದೂರು ಕೆರೆ" must not match "ಬೆಳ್ಳಂದೂರಲ್ಲಿ"
-        one_word_kn = (self.gz["script"] == "kannada") & (
-            self.gz["name"].str.split().str.len() == 1
-        )
-        self.gz["stem"] = np.where(one_word_kn, self.gz["name"].map(kannada_stem), "")
+        # stems only from one-word native-script names: "ಬೆಳ್ಳಂದೂರು ಕೆರೆ" must not match
+        # "ಬೆಳ್ಳಂದೂರಲ್ಲಿ" (Kannada since Phase 4; every Indic script since D49)
+        one_word = (self.gz["script"] != "latin") & (self.gz["name"].str.split().str.len() == 1)
+        self.gz["stem"] = np.where(one_word, self.gz["name"].map(native_stem), "")
         self.min_fuzzy = min_fuzzy
         self.cluster_km = cluster_km
         keys = self.gz["key"].drop_duplicates()
@@ -133,15 +155,16 @@ class Geocoder:
     def _build_scan(self, common: set[str] | frozenset[str]) -> None:
         """Names that ``find_mentions`` looks for in free text (D47). A Latin name needs one
         word that is not common English (``common``), so the bus stops "Central" and "High
-        School" are not found in every message; Kannada names only for areas and stations."""
+        School" are not found in every message; native-script names (Kannada, Tamil,
+        Assamese, ...) only for areas and stations."""
         keys, stems = set(), set()
         for name, key, script, kind, level, stem in self.gz[
             ["name", "key", "script", "kind", "level", "stem"]
         ].itertuples(index=False):
             if len(key.replace(" ", "")) < SCAN_MIN_CHARS:
                 continue
-            if script == "kannada":
-                if level >= SCAN_KN_LEVEL or kind == "station":
+            if script != "latin":
+                if level >= SCAN_NATIVE_LEVEL or kind == "station":
                     keys.add(key)
                     if len(stem) >= 4:
                         stems.add(stem)
@@ -171,8 +194,8 @@ class Geocoder:
                     break
             else:
                 word = text[spans[i][0] : spans[i][1]]
-                if _is_kannada(word) and any(word.startswith(s) for s in self._scan_stems):
-                    out.append(word)  # Kannada with a case ending ("ವಾಜರಹಳ್ಳಿಯಲ್ಲಿ")
+                if _is_indic(word) and any(word.startswith(s) for s in self._scan_stems):
+                    out.append(word)  # with a case ending ("ವಾಜರಹಳ್ಳಿಯಲ್ಲಿ")
                 i += 1
         return out
 
@@ -186,11 +209,12 @@ class Geocoder:
             hit = self.gz[self.gz["key"] == key]
             if len(hit):
                 return hit, "spelling"
-        if _is_kannada(mention):
+        if _is_indic(mention):
             first = mention.split()[0]
             for stem in self._stems:
                 if first.startswith(stem):
                     return self.gz[self.gz["stem"] == stem], "kannada_stem"
+        if _is_kannada(mention):
             # Kannada-only spelling: drop case endings, transliterate, match English names
             key = spelling_key(
                 " ".join(transliterate(strip_case_ending(w)) for w in mention.split())

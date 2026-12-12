@@ -21,20 +21,23 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from crisislink.common.logging_setup import get_logger
 
 log = get_logger(__name__)
 
-BBOX = (12.80, 77.45, 13.15, 77.82)  # south, west, north, east: all of Bengaluru (D46)
-PLACES_FILE = "bengaluru_places.json"
+DEFAULT_CITY = "bengaluru"
 
 
-def places_file(data: Path) -> Path:
-    """The gazetteer extract (not the roads extract, which shares OSM way ids)."""
-    return data / "raw" / "osm" / PLACES_FILE
+def places_file(data: Path, city: str = DEFAULT_CITY) -> Path:
+    """The city's gazetteer extract (not its roads extract, which shares OSM way ids)."""
+    return data / "raw" / "osm" / f"{city}_places.json"
+
+
+def bbox_filter(bbox: tuple[float, float, float, float]) -> str:
+    """Overpass bounding-box filter, "(south,west,north,east)"."""
+    return "({},{},{},{})".format(*bbox)
 
 
 COMMON_FILE = "common_words.txt"
@@ -71,8 +74,11 @@ MIRRORS = (
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 )
-_B = "({},{},{},{})".format(*BBOX)
-QUERY = f"""[out:json][timeout:180];
+
+
+def places_query(bbox: tuple[float, float, float, float]) -> str:
+    _B = bbox_filter(bbox)
+    return f"""[out:json][timeout:180];
 (
   node["place"~"^(suburb|neighbourhood|locality|village|quarter|hamlet|town)$"]{_B};
   way["place"~"^(suburb|neighbourhood|locality|village|quarter)$"]{_B};
@@ -90,14 +96,38 @@ QUERY = f"""[out:json][timeout:180];
 );
 out center tags;"""
 
+
 LEVEL_LANDMARK, LEVEL_LOCALITY, LEVEL_AREA = 1, 2, 3
+
+# Name variants read from OSM: English, the Indian languages, and alternative names (D49).
+INDIAN_LANGS = ("kn", "ta", "te", "ml", "hi", "mr", "bn", "as", "gu", "pa", "or")
+NAME_TAGS = ("name", "name:en", *(f"name:{c}" for c in INDIAN_LANGS), "alt_name", "old_name")
+# Unicode blocks of the Indian scripts, in code-point order.
+SCRIPTS = (
+    ("devanagari", "\u0900", "\u097f"), ("bengali", "\u0980", "\u09ff"),
+    ("gurmukhi", "\u0a00", "\u0a7f"), ("gujarati", "\u0a80", "\u0aff"),
+    ("oriya", "\u0b00", "\u0b7f"), ("tamil", "\u0b80", "\u0bff"),
+    ("telugu", "\u0c00", "\u0c7f"), ("kannada", "\u0c80", "\u0cff"),
+    ("malayalam", "\u0d00", "\u0d7f"),
+)  # fmt: skip
+
+
+def script_of(name: str) -> str:
+    """The Indian script most of ``name``'s letters are in, else "latin"."""
+    counts: dict[str, int] = {}
+    for c in name:
+        for script, lo, hi in SCRIPTS:
+            if lo <= c <= hi:
+                counts[script] = counts.get(script, 0) + 1
+                break
+    return max(counts, key=counts.__getitem__) if counts else "latin"
 
 
 def fetch_osm(
     out: Path,
     retries: int = 6,
     user_agent: str = "crisislink-research/0.1",
-    query: str = QUERY,
+    query: str = "",
 ) -> Path:
     """Run ``query`` on the Overpass mirrors with exponential back-off; save JSON + metadata."""
     import urllib.parse
@@ -167,7 +197,7 @@ def build_gazetteer(raw_files: list[Path], aliases_path: Path | None = None) -> 
             continue
         kind, level = _kind(tags)
         canonical = tags.get("name:en") or tags["name"]
-        names = {tags.get(k) for k in ("name", "name:en", "name:kn", "alt_name", "old_name")}
+        names = {tags.get(k) for k in NAME_TAGS}
         for alt in (tags.get("alt_name") or "").split(";"):
             names.add(alt.strip())
         for n in filter(None, names):
@@ -184,8 +214,7 @@ def build_gazetteer(raw_files: list[Path], aliases_path: Path | None = None) -> 
         gz = pd.concat([gz[gz["kind"] != "road"], agg], ignore_index=True)
     if aliases_path and aliases_path.is_file():
         gz = _add_aliases(gz, aliases_path)
-    is_kn = gz["name"].map(lambda n: any("\u0c80" <= c <= "\u0cff" for c in n))
-    gz["script"] = np.where(is_kn, "kannada", "latin")
+    gz["script"] = gz["name"].map(script_of)
     return gz.drop_duplicates(["place_id", "name"]).reset_index(drop=True)
 
 

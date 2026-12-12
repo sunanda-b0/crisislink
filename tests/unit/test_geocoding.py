@@ -106,3 +106,31 @@ def test_find_mentions_scans_free_text(tmp_path: Path) -> None:
     assert geo.find_mentions("stuck in the high school near central") == []
     m = geo.geocode(geo.find_mentions("help at vajarahalli"))
     assert m is not None and abs(m.lat - 12.877) < 1e-6
+
+
+def test_script_of_and_native_stems() -> None:
+    from crisislink.geocoding.gazetteer import script_of
+    from crisislink.geocoding.geocoder import native_stem
+
+    assert script_of("ವಾಜರಹಳ್ಳಿ") == "kannada"
+    assert script_of("வேளச்சேரி") == "tamil"
+    assert script_of("গুৱাহাটী") == "bengali"  # Assamese is written in the Bengali script
+    assert script_of("Velachery") == "latin"
+    assert native_stem("ಬೆಳ್ಳಂದೂರು") == kannada_stem("ಬೆಳ್ಳಂದೂರು")  # Kannada unchanged (D49)
+    assert native_stem("வேளச்சேரி") == "வேளச்சேர"
+    assert native_stem("গুৱাহাটী") == "গুৱাহাট"
+
+
+def test_find_mentions_in_tamil_and_assamese(tmp_path: Path) -> None:
+    els = [
+        node(1, 12.98, 80.22, place="suburb", name="Velachery", **{"name:ta": "வேளச்சேரி"}),
+        node(2, 26.18, 91.75, place="suburb", name="Chandmari", **{"name:as": "চান্দমাৰী"}),
+    ]
+    p = tmp_path / "osm.json"
+    p.write_text(json.dumps({"elements": els}), encoding="utf-8")
+    geo = Geocoder(build_gazetteer([p]))
+    # Tamil "in Velachery" (case ending on the name), Assamese "in Chandmari"
+    m = geo.geocode(geo.find_mentions("வேளச்சேரியில் வீட்டில் தண்ணீர், 4 பேர் சிக்கியுள்ளோம்"))
+    assert m is not None and abs(m.lat - 12.98) < 1e-6
+    m = geo.geocode(geo.find_mentions("চান্দমাৰীত পানী সোমাইছে, সহায় লাগে"))
+    assert m is not None and abs(m.lat - 26.18) < 1e-6

@@ -26,7 +26,7 @@ class Processed:
 
 
 class Pipeline:
-    def __init__(self, cfg: Config, extra_runs: tuple[str, ...] = ()):
+    def __init__(self, cfg: Config, extra_runs: tuple[str, ...] = (), city: str = "bengaluru"):
         import joblib
 
         from crisislink.geocoding.gazetteer import build_gazetteer, common_words, places_file
@@ -36,10 +36,13 @@ class Pipeline:
 
         eng = cfg.simulation.engine
         data = cfg.path("data")
-        aliases = data / "gazetteer" / "aliases.csv"
-        raw = [places_file(data)]
+        self.city = cfg.city(city)
+        # the hand-made aliases (and the rule extractor's place list) exist for Bengaluru
+        # only; other cities rely on OSM names and the free-text scan (D49)
+        aliases = data / "gazetteer" / "aliases.csv" if self.city.aliases else None
+        raw = [places_file(data, city)]
         self.geo = Geocoder(build_gazetteer(raw, aliases), common_words=common_words(data))
-        self.aliases = load_aliases(aliases)
+        self.aliases = load_aliases(aliases) if aliases else None
         self.urgency_key = eng.urgency_encoder
         head_dir = cfg.path("models") / "encoder_heads"
         self.heads = {}

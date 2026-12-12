@@ -240,38 +240,23 @@ def _cmd_entities_from_check() -> int:
     return 0
 
 
-def _cmd_fetch_gazetteer(force: bool) -> int:
-    from crisislink.geocoding.gazetteer import fetch_osm, places_file
+def _cmd_fetch_osm(kind: str, city: str, force: bool) -> int:
+    """OSM places, roads+water or services for one city of configs/cities.yaml (D49)."""
+    from crisislink.allocation.roads import fetch_roads, fetch_services, osm_file
+    from crisislink.geocoding.gazetteer import fetch_osm, places_query
 
-    out = places_file(get_config().path("data"))
+    cfg = get_config()
+    bbox = cfg.city(city).bbox
+    out = osm_file(cfg.path("data"), city, kind)
     if out.exists() and not force:
         print(f"{out} exists (use --force to download again)")
         return 0
-    fetch_osm(out)
-    print(f"wrote {out} (OpenStreetMap data, ODbL)")
-    return 0
-
-
-def _cmd_fetch_roads(force: bool) -> int:
-    from crisislink.allocation.roads import ROADS_FILE, fetch_roads
-
-    out = get_config().path("data") / "raw" / "osm" / ROADS_FILE
-    if out.exists() and not force:
-        print(f"{out} exists (use --force to download again)")
-        return 0
-    fetch_roads(out)
-    print(f"wrote {out} (OpenStreetMap data, ODbL)")
-    return 0
-
-
-def _cmd_fetch_services(force: bool) -> int:
-    from crisislink.allocation.roads import SERVICES_FILE, fetch_services
-
-    out = get_config().path("data") / "raw" / "osm" / SERVICES_FILE
-    if out.exists() and not force:
-        print(f"{out} exists (use --force to download again)")
-        return 0
-    fetch_services(out)
+    if kind == "places":
+        fetch_osm(out, query=places_query(bbox))
+    elif kind == "roads":
+        fetch_roads(out, bbox)
+    else:
+        fetch_services(out, bbox)
     print(f"wrote {out} (OpenStreetMap data, ODbL)")
     return 0
 
@@ -286,14 +271,14 @@ def _cmd_simulate(scenario: str, seeds: list[int]) -> int:
 
 
 def _cmd_serve(
-    scenario: str, policy: str, host: str, port: int, no_verify: bool, live: bool
+    scenario: str, policy: str, host: str, port: int, no_verify: bool, live: bool, city: str
 ) -> int:
     import uvicorn
 
     from crisislink.api.app import build_session, create_app
 
     cfg = get_config()
-    session = build_session(cfg, scenario, policy, verify=not no_verify, live=live)
+    session = build_session(cfg, scenario, policy, verify=not no_verify, live=live, city=city)
     if live:
         token = cfg.env.telegram_bot_token
         if token:
@@ -309,6 +294,7 @@ def _cmd_serve(
             "Telegram is off (add --live for live messages)",
             flush=True,
         )
+    print(f"city: {session.city.name}", flush=True)
     print(f"dashboard: http://{host}:{port}", flush=True)
     uvicorn.run(create_app(session), host=host, port=port, log_level="warning")
     return 0
@@ -336,12 +322,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("single-check", help="compare the one-person check with card labels")
     sub.add_parser("premark-entities", help="rule entity marks for the gold messages")
     sub.add_parser("entities-from-check", help="apply the entity check -> entities.csv")
-    gaz = sub.add_parser("fetch-gazetteer", help="download OSM place names (Overpass)")
-    gaz.add_argument("--force", action="store_true", help="download even if present")
-    roads = sub.add_parser("fetch-roads", help="download OSM roads and water (Overpass)")
-    roads.add_argument("--force", action="store_true", help="download even if present")
-    svc = sub.add_parser("fetch-services", help="download OSM fire stations and hospitals")
-    svc.add_argument("--force", action="store_true", help="download even if present")
+    for name, what in (
+        ("fetch-gazetteer", "OSM place names"),
+        ("fetch-roads", "OSM roads and water"),
+        ("fetch-services", "OSM fire stations and hospitals"),
+    ):
+        p = sub.add_parser(name, help=f"download {what} for a city (Overpass)")
+        p.add_argument("--city", default="bengaluru", help="key in configs/cities.yaml")
+        p.add_argument("--force", action="store_true", help="download even if present")
     sim = sub.add_parser("simulate", help="run the policies and ablations on a scenario")
     sim.add_argument("--scenario", default="bengaluru_acceptance")
     sim.add_argument("--seeds", type=int, nargs="+", default=[7, 8, 9])
@@ -354,6 +342,7 @@ def main(argv: list[str] | None = None) -> int:
     srv.add_argument("--port", type=int, default=8000)
     srv.add_argument("--no-verify", action="store_true", help="dispatch without verification")
     srv.add_argument("--live", action="store_true", help="live intake (API box, Telegram)")
+    srv.add_argument("--city", default="bengaluru", help="key in configs/cities.yaml (live)")
     args = parser.parse_args(argv)
 
     setup_logging_from_config()
@@ -381,17 +370,14 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_premark_entities()
     if args.command == "entities-from-check":
         return _cmd_entities_from_check()
-    if args.command == "fetch-gazetteer":
-        return _cmd_fetch_gazetteer(args.force)
-    if args.command == "fetch-roads":
-        return _cmd_fetch_roads(args.force)
-    if args.command == "fetch-services":
-        return _cmd_fetch_services(args.force)
+    kinds = {"fetch-gazetteer": "places", "fetch-roads": "roads", "fetch-services": "services"}
+    if args.command in kinds:
+        return _cmd_fetch_osm(kinds[args.command], args.city, args.force)
     if args.command == "simulate":
         return _cmd_simulate(args.scenario, args.seeds)
     if args.command == "serve":
         return _cmd_serve(
-            args.scenario, args.policy, args.host, args.port, args.no_verify, args.live
+            args.scenario, args.policy, args.host, args.port, args.no_verify, args.live, args.city
         )
     return _cmd_check_models()
 

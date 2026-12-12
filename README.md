@@ -7,7 +7,8 @@ CrisisLink reads flood help requests in English, Kannada, Hindi and code-mixed t
 extracts structured details, geocodes them, merges duplicates into incidents and ranks
 them with an explainable priority score. It then assigns rescue teams to routes that
 avoid flooded roads. Officials verify every incident on a dashboard before dispatch.
-The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur).
+The case study is a Bengaluru flood (Bellandur, Mahadevapura, Varthur). Live mode also
+runs for Chennai and Guwahati, and more cities can be added in `configs/cities.yaml`.
 
 Everything runs locally on a laptop CPU using open models (Hugging Face), OpenStreetMap
 and OR-Tools. No paid APIs are used.
@@ -75,7 +76,22 @@ Messages come from the dashboard's message box or a Telegram bot:
 4. Message the bot: text first, then a location pin (📎 → Location) if you can.
 
 The bot uses long polling, so no public address is needed. Only one program may poll a bot
-at a time. Coverage is Bengaluru only: pins outside it are refused.
+at a time. Pins outside the city's area are refused.
+
+**Other cities.** Each city in `configs/cities.yaml` has its own area, language and the
+water bodies its flood zones are built from. To run Chennai (Guwahati works the same way):
+
+```powershell
+python -m crisislink fetch-gazetteer --city chennai
+python -m crisislink fetch-roads --city chennai
+python -m crisislink fetch-services --city chennai
+python -m crisislink serve --live --city chennai
+```
+
+The replayed scenarios and all test results are Bengaluru only. For other cities there is
+no labelled test data yet, Telegram replies are English only, and the rule extractor's
+number words are English and Kannada; place names are matched in English and the local
+script from OpenStreetMap.
 
 If `Activate.ps1` is blocked, run this once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.

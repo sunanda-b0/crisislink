@@ -1,0 +1,37 @@
+# Cities CrisisLink can run in (D49). One server runs one city: `serve --live --city KEY`.
+# Map data for a city: fetch-gazetteer / fetch-roads / fetch-services --city KEY (OpenStreetMap).
+#
+#   bbox         south, west, north, east (degrees): place names, roads and services inside it
+#   language     main local language (ISO 639-1); Telegram replies add it when translations exist
+#   flood_water  lowercase name fragments of the lakes and rivers that flooded; the approximate
+#                flood zones are these water bodies plus buffers (D38), not an official hazard map
+#   aliases      use the hand-made place list data/gazetteer/aliases.csv (Bengaluru only)
+#   flood_note   the flood the zones stand for (shown with the zones)
+cities:
+  bengaluru:
+    name: Bengaluru
+    state: Karnataka
+    bbox: [12.80, 77.45, 13.15, 77.82]
+    language: kn
+    aliases: true
+    flood_note: 2022 lake-shore floods (Bellandur, Varthur, Mahadevapura)
+    flood_water: [bellandur, varthur, mahadevapura, kaikondrahalli, doddanekundi,
+                  sheelavanthakere, kundalahalli, devarabeesanahalli]
+  chennai:
+    name: Chennai
+    state: Tamil Nadu
+    bbox: [12.85, 80.00, 13.25, 80.33]
+    language: ta
+    aliases: false
+    flood_note: 2015 floods (Adyar and Cooum rivers, Chembarambakkam lake release)
+    flood_water: [adyar river, cooum, chembarambakkam lake, pallikaranai, velachery lake]
+  guwahati:
+    name: Guwahati
+    state: Assam
+    bbox: [26.05, 91.55, 26.25, 91.90]
+    language: as
+    aliases: false
+    # Bharalu and Deepor Beel have no name in OpenStreetMap (2026-12-12): the named Basistha
+    # river (which becomes the Bahini/Bharalu) and Borsola Beel stand in for them
+    flood_note: monsoon floods (Brahmaputra, Basistha-Bharalu river, Borsola Beel)
+    flood_water: [brahmaputra, basistha river, borsola beel]

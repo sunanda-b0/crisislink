@@ -58,6 +58,7 @@ class Session:
     started: float = 0.0  # time.time() when the live clock started
     _ids: Any = None
     base_names: dict[str, str] = field(default_factory=dict)  # team id -> base (D48)
+    city: Any = None  # common.config.CityConfig (D49)
 
     def replan_now(self) -> None:
         """A person changed what may be dispatched: plan at the next tick, not in 10 min."""
@@ -174,6 +175,12 @@ class Session:
             "stops": trip["stops"] if trip else [],
         }
 
+    def city_view(self) -> dict[str, Any] | None:
+        c = self.city
+        if c is None:
+            return None
+        return {"name": c.name, "state": c.state, "bbox": list(c.bbox), "flood": c.flood_note}
+
     def state(self) -> dict[str, Any]:
         sim = self.sim
         incs = [self.incident_view(i) for i in sim.incidents]
@@ -204,6 +211,7 @@ class Session:
             )[:30],
             "review_total": len(sim.below_threshold),
             "live": self.live,
+            "city": self.city_view(),
             "teams": [self.team_view(t) for t in sim.teams],
         }
 
@@ -368,18 +376,23 @@ def build_session(
     policy: str = "optimised",
     verify: bool = True,
     live: bool = False,
+    city: str = "bengaluru",
 ) -> Session:
     """Heavy: loads models and the road graph. Replay: runs the pipeline on the whole
     scenario first. Live: starts with no messages and the scenario's team mix."""
+    from crisislink.allocation.roads import zones_file
     from crisislink.simulator.engine import build_world
     from crisislink.simulator.pipeline import Pipeline
     from crisislink.simulator.run import road_world, team_bases
     from crisislink.simulator.scenario import Scenario, build
 
+    c = cfg.city(city)
+    if not live and city != "bengaluru":
+        raise ValueError("replay scenarios are Bengaluru messages: use live mode for other cities")
     sc_cfg = cfg.simulation.scenarios[scenario]
-    tt, zones = road_world(cfg)
-    pipe = Pipeline(cfg)
-    bases = team_bases(cfg, tt, zones, pipe.geo, sc_cfg.teams)
+    tt, zones = road_world(cfg, city)
+    pipe = Pipeline(cfg, city=city)
+    bases = team_bases(cfg, tt, zones, pipe.geo, sc_cfg.teams, city=city)
     if live:
         empty = pd.DataFrame({"message_id": pd.Series(dtype=str), "text": pd.Series(dtype=str)})
         proc = pipe.process(empty)
@@ -394,9 +407,9 @@ def build_session(
     sim = Simulation(cfg, sc, frame, emb, world, base_idx, msg_point, sc_cfg.teams,
                      policy, dedup=True, require_verification=verify)  # fmt: skip
     data = cfg.path("data")
-    zones_json = json.loads((data / "flood_zones" / "flood_zones.geojson").read_text("utf-8"))
+    zones_json = json.loads(zones_file(data, city).read_text("utf-8"))
     names = {f"{vt}{k + 1}": getattr(bases[vt][k % len(bases[vt])], "name", "")
              for vt, n in sc_cfg.teams.items() for k in range(n)}  # fmt: skip
     return Session(sim, zones_json, data / "feedback" / "corrections.csv", threading.Lock(),
                    pipeline=pipe, tt=tt, live=live, started=time.time(),
-                   base_names=names)  # fmt: skip
+                   base_names=names, city=c)  # fmt: skip

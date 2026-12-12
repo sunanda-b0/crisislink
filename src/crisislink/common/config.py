@@ -388,6 +388,34 @@ class SimulationConfig(_Strict):
     scenarios: dict[str, ScenarioConfig]
 
 
+class CityConfig(_Strict):
+    """One city in ``configs/cities.yaml`` (D49)."""
+
+    name: str
+    state: str
+    bbox: tuple[float, float, float, float]  # south, west, north, east
+    language: str
+    aliases: bool = False
+    flood_note: str = ""
+    flood_water: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check_bbox(self) -> CityConfig:
+        s, w, n, e = self.bbox
+        if not (s < n and w < e):
+            raise ValueError(f"bbox {self.bbox} must be south, west, north, east")
+        return self
+
+    @property
+    def centre(self) -> tuple[float, float]:
+        s, w, n, e = self.bbox
+        return (s + n) / 2, (w + e) / 2
+
+    def contains(self, lat: float, lon: float) -> bool:
+        s, w, n, e = self.bbox
+        return s <= lat <= n and w <= lon <= e
+
+
 class EnvSettings(BaseSettings):
     """Secrets and machine-specific values from environment variables / ``.env``."""
 
@@ -412,6 +440,13 @@ class Config(BaseModel):
     simulation: SimulationConfig
     label_mapping: LabelMappingConfig
     env: EnvSettings
+    cities: dict[str, CityConfig] = Field(default_factory=dict)
+
+    def city(self, key: str) -> CityConfig:
+        """A city from ``configs/cities.yaml``; unknown keys list the known ones."""
+        if key not in self.cities:
+            raise ValueError(f"unknown city {key!r}; known: {sorted(self.cities)}")
+        return self.cities[key]
 
     def path(self, name: Literal["data", "models", "logs", "results"]) -> Path:
         """Absolute path of a configured folder, e.g. ``cfg.path("data")``."""
@@ -481,6 +516,10 @@ def load_config(root: Path | None = None) -> Config:
         simulation=SimulationConfig.model_validate(_read_yaml(cfg_dir / "simulation.yaml")),
         label_mapping=LabelMappingConfig.model_validate(_read_yaml(cfg_dir / "label_mapping.yaml")),
         env=env,
+        cities={
+            k: CityConfig.model_validate(v)
+            for k, v in _read_yaml(cfg_dir / "cities.yaml").get("cities", {}).items()
+        },
     )
     cfg.validate_scenarios()
     return cfg

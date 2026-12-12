@@ -28,25 +28,36 @@ async function api(path, body) {
   return res.json();
 }
 
+const START = [12.95, 77.70];  // east Bengaluru, where the scenarios are
+
 function MapView({ state, selected, onSelect }) {
   const el = useRef(null);
   const map = useRef(null);
   const layers = useRef(null);
+  const fitted = useRef(false);
 
   useEffect(() => {
-    map.current = L.map(el.current).setView([12.95, 77.70], 13);
+    map.current = L.map(el.current).setView(START, 13);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: "&copy; OpenStreetMap contributors (ODbL)",
     }).addTo(map.current);
     api("/api/flood-zones").then((fc) => L.geoJSON(fc, {
       style: { color: "#1e88e5", weight: 1, fillOpacity: 0.18 },
-    }).bindTooltip("Approximate flood zone (from OSM lakes and drains)").addTo(map.current));
+    }).bindTooltip("Approximate flood zone (from OSM water and drains)").addTo(map.current));
     layers.current = L.layerGroup().addTo(map.current);
     return () => map.current.remove();
   }, []);
 
   useEffect(() => {
     if (!state || !layers.current) return;
+    const c = state.city;
+    if (c && !fitted.current) {  // another city (D49): show its whole area once
+      fitted.current = true;
+      const [s, w, n, e] = c.bbox;
+      if (!(START[0] >= s && START[0] <= n && START[1] >= w && START[1] <= e)) {
+        map.current.fitBounds([[s, w], [n, e]]);
+      }
+    }
     const g = layers.current;
     g.clearLayers();
     for (const t of state.teams) {
@@ -180,7 +191,7 @@ function App() {
   return html`
     <div class="app">
       <header>
-        <h1>CrisisLink</h1>
+        <h1>CrisisLink${state.city ? html` <small>${state.city.name}</small>` : ""}</h1>
         <span class="clock">${state.live
           ? `LIVE · ${clock(state.now)} since start`
           : `${clock(state.now)} / ${clock(state.end)}`} · policy ${state.policy}</span>

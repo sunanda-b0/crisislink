@@ -1,16 +1,18 @@
 """Road graph, flood zones and travel times (spec Layer 6, Phase 6).
 
-Data: OpenStreetMap roads (service roads left out) and water bodies for Bengaluru, from Overpass
-(``fetch-roads``), (c) OpenStreetMap contributors, ODbL 1.0. OSMnx is not used: its
-compiled dependencies are blocked on this laptop (Smart App Control), and a plain
-networkx graph is enough here.
+Data: OpenStreetMap roads (service roads left out) and water bodies for one city of
+``configs/cities.yaml`` (D49), from Overpass (``fetch-roads --city``), (c) OpenStreetMap
+contributors, ODbL 1.0. OSMnx is not used: its compiled dependencies are blocked on this
+laptop (Smart App Control), and a plain networkx graph is enough here.
 
 Flood zones (D38): there is no public hazard polygon for the 2022 Bengaluru floods, so
 the zones are an approximation built from map data: the named lakes of the spec's three
 flood areas (Bellandur, Varthur, and the Mahadevapura lakes), buffered by
 ``lake_buffer_m``, plus storm-water drains and streams within ``drain_radius_km`` of
-those lakes, buffered by ``drain_buffer_m``. The polygons are written to
-``data/flood_zones/flood_zones.geojson`` with that provenance.
+those lakes, buffered by ``drain_buffer_m``. Other cities (D49) name their own water in
+``flood_water``: lakes, and rivers or canals (centre lines buffered by ``river_buffer_m``,
+e.g. the Adyar in Chennai, the Brahmaputra in Guwahati). The polygons are written to
+``data/flood_zones/<city>.geojson`` with that provenance.
 
 Vehicles:
 - road vehicles (ambulance, NDRF team) use the graph without flooded segments;
@@ -33,14 +35,31 @@ from crisislink.common.logging_setup import get_logger
 
 log = get_logger(__name__)
 
-ROADS_BBOX = (12.80, 77.45, 13.15, 77.82)  # south, west, north, east: all of Bengaluru (D46)
-ROADS_FILE = "bengaluru_roads.json"
-_B = "({},{},{},{})".format(*ROADS_BBOX)
 DRIVABLE = (
     "motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|"
     "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link"
 )
-ROADS_QUERY = f"""[out:json][timeout:300];
+EARTH_KM = 6371.0088
+
+
+def osm_file(data: Path, city: str, kind: str) -> Path:
+    """``data/raw/osm/<city>_<kind>.json``; kind = places, roads or services (D49)."""
+    return data / "raw" / "osm" / f"{city}_{kind}.json"
+
+
+def zones_file(data: Path, city: str) -> Path:
+    return data / "flood_zones" / f"{city}.geojson"
+
+
+def graph_cache(data: Path, city: str) -> Path:
+    return data / "interim" / f"road_graph_{city}.npz"
+
+
+def roads_query(bbox: tuple[float, float, float, float]) -> str:
+    from crisislink.geocoding.gazetteer import bbox_filter
+
+    _B = bbox_filter(bbox)
+    return f"""[out:json][timeout:300];
 (
   way["highway"~"^({DRIVABLE})$"]{_B};
   way["natural"="water"]{_B};
@@ -49,10 +68,17 @@ ROADS_QUERY = f"""[out:json][timeout:300];
 );
 out geom qt;"""
 
-# Lakes whose shores flooded in 2022 (spec: Bellandur, Mahadevapura, Varthur).
-FLOOD_LAKES = ("bellandur", "varthur", "mahadevapura", "kaikondrahalli", "doddanekundi",
-               "sheelavanthakere", "kundalahalli", "devarabeesanahalli")  # fmt: skip
-EARTH_KM = 6371.0088
+
+def services_query(bbox: tuple[float, float, float, float]) -> str:
+    from crisislink.geocoding.gazetteer import bbox_filter
+
+    _B = bbox_filter(bbox)
+    return f"""[out:json][timeout:180];
+(
+  nwr["amenity"~"^(fire_station|hospital)$"]{_B};
+  nwr["emergency"="ambulance_station"]{_B};
+);
+out center tags;"""
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -64,26 +90,17 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * EARTH_KM * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
 
 
-SERVICES_FILE = "bengaluru_services.json"
-SERVICES_QUERY = f"""[out:json][timeout:180];
-(
-  nwr["amenity"~"^(fire_station|hospital)$"]{_B};
-  nwr["emergency"="ambulance_station"]{_B};
-);
-out center tags;"""
-
-
-def fetch_services(out: Path) -> Path:
+def fetch_services(out: Path, bbox: tuple[float, float, float, float]) -> Path:
     """Fire stations, hospitals and ambulance stations (team bases, D48)."""
     from crisislink.geocoding.gazetteer import fetch_osm
 
-    return fetch_osm(out, query=SERVICES_QUERY)
+    return fetch_osm(out, query=services_query(bbox))
 
 
-def fetch_roads(out: Path) -> Path:
+def fetch_roads(out: Path, bbox: tuple[float, float, float, float]) -> Path:
     from crisislink.geocoding.gazetteer import fetch_osm
 
-    return fetch_osm(out, query=ROADS_QUERY)
+    return fetch_osm(out, query=roads_query(bbox))
 
 
 def _elements(raw: Path) -> list[dict[str, Any]]:
@@ -102,17 +119,25 @@ def _to_metres(lat0: float):
 
 def build_flood_zones(
     raw: Path,
+    flood_water: list[str] | tuple[str, ...],
+    bbox: tuple[float, float, float, float],
     lake_buffer_m: float = 250.0,
     drain_buffer_m: float = 120.0,
     drain_radius_km: float = 1.5,
+    river_buffer_m: float = 300.0,
 ) -> dict[str, Any]:
-    """GeoJSON FeatureCollection of approximate flood zones (see module docstring)."""
-    from shapely.geometry import LineString, Polygon, mapping
-    from shapely.ops import transform, unary_union
+    """GeoJSON FeatureCollection of approximate flood zones (see module docstring).
 
-    lat0 = (ROADS_BBOX[0] + ROADS_BBOX[2]) / 2
-    lon0 = (ROADS_BBOX[1] + ROADS_BBOX[3]) / 2
+    Water areas (lakes, river banks) whose name contains one of ``flood_water`` are buffered
+    by ``lake_buffer_m``; named river and canal centre lines by ``river_buffer_m`` (D49); drains
+    and streams near them by ``drain_buffer_m``."""
+    from shapely.geometry import LineString, Polygon, mapping
+    from shapely.ops import polygonize, transform, unary_union
+
+    lat0 = (bbox[0] + bbox[2]) / 2
+    lon0 = (bbox[1] + bbox[3]) / 2
     kx, ky = _to_metres(lat0)
+    keys = tuple(k.lower() for k in flood_water)
 
     def fwd(x, y):
         return ((np.asarray(x) - lon0) * kx, (np.asarray(y) - lat0) * ky)
@@ -120,36 +145,42 @@ def build_flood_zones(
     def back(x, y):
         return (np.asarray(x) / kx + lon0, np.asarray(y) / ky + lat0)
 
-    lakes, drains = [], []
+    lakes, rivers, drains = [], [], []
     for el in _elements(raw):
         tags = el.get("tags", {})
-        name = tags.get("name", "").lower()
+        # the main name may be in the local script ("கூவம் ஆறு"): check the English one too
+        name = " / ".join(tags[t] for t in ("name", "name:en") if tags.get(t)).lower()
+        named = any(k in name for k in keys)
         if el["type"] == "way" and "geometry" in el:
             pts = [(g["lon"], g["lat"]) for g in el["geometry"]]
             if tags.get("natural") == "water" and len(pts) >= 4 and pts[0] == pts[-1]:
-                if any(k in name for k in FLOOD_LAKES):
+                if named:
                     lakes.append((name, transform(fwd, Polygon(pts))))
+            elif tags.get("waterway") in ("river", "canal") and named and len(pts) >= 2:
+                rivers.append((name, transform(fwd, LineString(pts))))
             elif "waterway" in tags and len(pts) >= 2:
                 drains.append(transform(fwd, LineString(pts)))
-        elif (
-            el["type"] == "relation"
-            and tags.get("natural") == "water"
-            and any(k in name for k in FLOOD_LAKES)
-        ):
-            outer = [m for m in el.get("members", []) if m.get("role") == "outer"]
-            for m in outer:
-                pts = [(g["lon"], g["lat"]) for g in m.get("geometry", [])]
-                if len(pts) >= 4 and pts[0] == pts[-1]:
-                    lakes.append((name, transform(fwd, Polygon(pts))))
-    if not lakes:
-        raise ValueError("no flood lakes found in the OSM extract")
-    lake_union = unary_union([p.buffer(0) for _, p in lakes])
-    near = lake_union.buffer(drain_radius_km * 1000)
-    parts = [lake_union.buffer(lake_buffer_m)]
+        elif el["type"] == "relation" and tags.get("natural") == "water" and named:
+            # a river bank's outer ring is often split over many ways: join them first
+            lines = [
+                LineString([(g["lon"], g["lat"]) for g in m["geometry"]])
+                for m in el.get("members", [])
+                if m.get("role") == "outer" and len(m.get("geometry", [])) >= 2
+            ]
+            for poly in polygonize(unary_union(lines)) if lines else []:
+                lakes.append((name, transform(fwd, poly)))
+    if not lakes and not rivers:
+        raise ValueError(f"no water named like {list(keys)} in the OSM extract")
+    water = unary_union([p.buffer(0) for _, p in lakes] + [r.buffer(1) for _, r in rivers])
+    near = water.buffer(drain_radius_km * 1000)
+    parts = [unary_union([p.buffer(0) for _, p in lakes]).buffer(lake_buffer_m)] if lakes else []
+    parts += [r.buffer(river_buffer_m) for _, r in rivers]
     parts += [d.intersection(near).buffer(drain_buffer_m) for d in drains if d.intersects(near)]
-    zone = transform(back, unary_union(parts).simplify(20))
+    s, w, n, e = bbox  # whole ways come back: keep only the city's area
+    area = transform(fwd, Polygon([(w, s), (e, s), (e, n), (w, n)]))
+    zone = transform(back, unary_union(parts).intersection(area).simplify(20))
     polys = list(zone.geoms) if zone.geom_type == "MultiPolygon" else [zone]
-    names = sorted({n for n, _ in lakes})
+    names = sorted({n for n, _ in lakes} | {n for n, _ in rivers})
     feats = [
         {"type": "Feature", "properties": {"zone": i}, "geometry": mapping(p)}
         for i, p in enumerate(polys)
@@ -157,9 +188,10 @@ def build_flood_zones(
     return {
         "type": "FeatureCollection",
         "properties": {
-            "source": "approximation from OpenStreetMap lakes and drains (ODbL); not a hazard map",
+            "source": "approximation from OpenStreetMap water and drains (ODbL); not a hazard map",
             "lakes": names,
             "lake_buffer_m": lake_buffer_m,
+            "river_buffer_m": river_buffer_m,
             "drain_buffer_m": drain_buffer_m,
             "drain_radius_km": drain_radius_km,
         },

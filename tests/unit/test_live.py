@@ -97,6 +97,7 @@ def live_session(tmp_path: Path) -> Session:
         pipeline=FakePipeline(),
         tt=FakeRoads(),
         live=True,
+        city=cfg.city("bengaluru"),
     )
 
 
@@ -179,4 +180,15 @@ def test_telegram_bot(tmp_path: Path) -> None:
     assert "Voice notes" in texts[2]
     assert texts[3].startswith("CrisisLink flood help")
     assert texts[4].startswith("Location added to request #0")
-    assert "outside the area" in texts[5]
+    assert "outside the area" in texts[5] and "(Bengaluru)" in texts[5]
+    assert "ಲೊಕೇಶನ್" in texts[1]  # Bengaluru: English + Kannada replies
+
+
+def test_telegram_replies_follow_the_city(tmp_path: Path) -> None:
+    session = live_session(tmp_path)
+    session.city = load_config().city("chennai")
+    bot = TelegramBot(session, "TOKEN", http=lambda url, params: {"ok": True})
+    welcome = bot.say("welcome")
+    assert "(Chennai)" in welcome and "ಲೊಕೇಶನ್" not in welcome  # no Kannada outside Karnataka
+    assert bot._location(1, 12.97, 77.60).startswith("This location is outside")  # Bengaluru pin
+    assert session.city_view()["name"] == "Chennai"

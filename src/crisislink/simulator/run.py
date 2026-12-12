@@ -21,6 +21,7 @@ import pandas as pd
 
 from crisislink.common.config import Config
 from crisislink.common.logging_setup import get_logger
+from crisislink.geocoding.gazetteer import DEFAULT_CITY
 
 log = get_logger(__name__)
 
@@ -44,27 +45,32 @@ RUNS = (
 ORACLE = "oracle"
 
 
-def road_world(cfg: Config):
-    """Road graph (cached), flood zones and travel-time helper."""
+def road_world(cfg: Config, city: str = DEFAULT_CITY):
+    """The city's road graph (cached), flood zones and travel-time helper."""
     from crisislink.allocation.roads import (
-        ROADS_FILE,
         RoadGraph,
         TravelTimes,
         build_flood_zones,
         build_graph,
+        graph_cache,
         load_flood_zones,
+        osm_file,
+        zones_file,
     )
 
     data = cfg.path("data")
-    raw = data / "raw" / "osm" / ROADS_FILE
+    c = cfg.city(city)
+    raw = osm_file(data, city, "roads")
     if not raw.is_file():
-        raise FileNotFoundError(f"{raw}: run `python -m crisislink fetch-roads`")
-    zones_path = data / "flood_zones" / "flood_zones.geojson"
+        raise FileNotFoundError(f"{raw}: run `python -m crisislink fetch-roads --city {city}`")
+    zones_path = zones_file(data, city)
     if not zones_path.is_file():
         zones_path.parent.mkdir(parents=True, exist_ok=True)
-        zones_path.write_text(json.dumps(build_flood_zones(raw)), encoding="utf-8")
+        fc = build_flood_zones(raw, c.flood_water, c.bbox)
+        fc["properties"]["city"], fc["properties"]["flood"] = c.name, c.flood_note
+        zones_path.write_text(json.dumps(fc), encoding="utf-8")
     zones = load_flood_zones(zones_path)
-    cache = data / "interim" / "road_graph.npz"
+    cache = graph_cache(data, city)
     if cache.is_file() and cache.stat().st_mtime > max(
         raw.stat().st_mtime, zones_path.stat().st_mtime
     ):
@@ -81,13 +87,13 @@ class Base(NamedTuple):
     name: str
 
 
-def osm_services(cfg: Config, amenity: str) -> list[Base]:
+def osm_services(cfg: Config, amenity: str, city: str = DEFAULT_CITY) -> list[Base]:
     """Named OSM services of one kind (D48). Hospitals: those tagged ``emergency=yes``."""
-    from crisislink.allocation.roads import SERVICES_FILE
+    from crisislink.allocation.roads import osm_file
 
-    path = cfg.path("data") / "raw" / "osm" / SERVICES_FILE
+    path = osm_file(cfg.path("data"), city, "services")
     if not path.is_file():
-        raise FileNotFoundError(f"{path}: run `python -m crisislink fetch-services`")
+        raise FileNotFoundError(f"{path}: run `python -m crisislink fetch-services --city {city}`")
     out = []
     for e in json.loads(path.read_text(encoding="utf-8"))["elements"]:
         t = e.get("tags", {})
@@ -101,7 +107,7 @@ def osm_services(cfg: Config, amenity: str) -> list[Base]:
 
 
 def team_bases(
-    cfg: Config, tt, zones, geo, teams: dict[str, int] | None = None
+    cfg: Config, tt, zones, geo, teams: dict[str, int] | None = None, city: str = DEFAULT_CITY
 ) -> dict[str, list[Base]]:
     """Road bases snapped to the dry road network: with ``depot_source: osm`` the real
     services of each type nearest the flood zones, one per team (D48); else the named
@@ -116,11 +122,19 @@ def team_bases(
         node, _ = tt.snap(np.array([lat]), np.array([lon]), boats=False)
         return Base(float(tt.g.lat[node[0]]), float(tt.g.lon[node[0]]), name)
 
+    def staging(k: int, name: str) -> list[Base]:
+        """Dry road nearest the centre of each of the ``k`` largest flood zones."""
+        polys = list(zones.geoms) if zones.geom_type == "MultiPolygon" else [zones]
+        polys = sorted(polys, key=lambda p: -p.area)[:k]
+        return [snapped(p.centroid.y, p.centroid.x, name) for p in polys]
+
     if eng.depot_source == "osm":
         for vt, amenity in eng.depot_amenity.items():
             n = (teams or {}).get(vt, 3)
             cands = [
-                b for b in osm_services(cfg, amenity) if not zones.contains(Point(b.lon, b.lat))
+                b
+                for b in osm_services(cfg, amenity, city)
+                if not zones.contains(Point(b.lon, b.lat))
             ]
             cands.sort(key=lambda b: zones.distance(Point(b.lon, b.lat)))
             seen, pts = set(), []
@@ -130,8 +144,9 @@ def team_bases(
                     pts.append(snapped(b.lat, b.lon, b.name))
                 if len(pts) == n:
                     break
-            if not pts:
-                raise ValueError(f"no OSM {amenity} found for {vt} bases")
+            if not pts:  # e.g. no fire station mapped in Guwahati (D49)
+                log.warning("no OSM %s in %s: %s teams start at the flood edge", amenity, city, vt)
+                pts = staging(n, f"staging point (no {amenity.replace('_', ' ')} mapped)")
             out[vt] = pts
     else:
         for vt, names in eng.depots.items():
@@ -142,13 +157,7 @@ def team_bases(
                     raise ValueError(f"depot {name!r} not in the gazetteer")
                 pts.append(snapped(m.lat, m.lon, name))
             out[vt] = pts
-    polys = list(zones.geoms) if zones.geom_type == "MultiPolygon" else [zones]
-    polys = sorted(polys, key=lambda p: -p.area)[: eng.boat_staging]
-    boats = []
-    for p in polys:
-        c = p.centroid
-        boats.append(snapped(c.y, c.x, "boat staging (flood edge)"))
-    out["boat"] = boats
+    out["boat"] = staging(eng.boat_staging, "boat staging (flood edge)")
     return out
 
 
